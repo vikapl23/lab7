@@ -1,7 +1,6 @@
 package com.lab.vibrationanalyzer.domain.engine.ai
 
 import com.lab.vibrationanalyzer.domain.model.ModelSpec
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

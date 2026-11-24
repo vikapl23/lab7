@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.hub.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -20,6 +18,7 @@ import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
 import com.lab.vibrationanalyzer.presentation.hub.HubAction
 import com.lab.vibrationanalyzer.presentation.hub.HubState
 import com.lab.vibrationanalyzer.presentation.hub.preview.HubPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 

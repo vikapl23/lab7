@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.monitor.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Build
@@ -14,6 +12,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.tooling.preview.Preview
 import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.monitor.preview.MonitorPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme

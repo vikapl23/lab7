@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.hub.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +23,7 @@ import com.lab.vibrationanalyzer.domain.device.ble.BleLogEntry
 import com.lab.vibrationanalyzer.presentation.hub.preview.HubPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Термінал: журнал обміну з пристроєм (у debug те саме йде в Logcat з тегом BLE_MOCK). */
 @Composable

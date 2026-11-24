@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.monitor.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -11,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.lab.vibrationanalyzer.presentation.theme.AppTextStyles
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Значення однієї осі акселерометра: «X / +0.42». */
 @Composable

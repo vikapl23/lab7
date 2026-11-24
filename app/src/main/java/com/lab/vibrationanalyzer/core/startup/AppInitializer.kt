@@ -7,10 +7,10 @@ import com.lab.vibrationanalyzer.domain.repository.SmartRuleRepository
 import com.lab.vibrationanalyzer.domain.settings.SystemSettings
 import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
 import com.lab.vibrationanalyzer.domain.system.StorageWatchdog
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * Запуск фонових частин системи (раніше — AppContainer.start()).

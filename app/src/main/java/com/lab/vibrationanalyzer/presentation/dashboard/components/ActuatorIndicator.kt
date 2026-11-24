@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.dashboard.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.lab.vibrationanalyzer.presentation.common.components.StatusDot
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Індикатор актуатора: «Сирена: УВІМК / поріг вібрації». */
 @Composable

@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.data.device.actuator
 
-import com.lab.vibrationanalyzer.domain.device.ISmartActuator
-
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.camera2.CameraAccessException
@@ -15,6 +13,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import com.lab.vibrationanalyzer.core.logging.AppLog
+import com.lab.vibrationanalyzer.domain.device.ISmartActuator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

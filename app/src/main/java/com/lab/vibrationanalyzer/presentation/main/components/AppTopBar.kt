@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.main.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.lab.vibrationanalyzer.presentation.common.components.IconBadge
 import com.lab.vibrationanalyzer.presentation.main.AppTab
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Верхня панель: логотип, назва додатка і вкладки. */
 @Composable

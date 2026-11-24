@@ -1,9 +1,7 @@
 package com.lab.vibrationanalyzer.domain.engine.ai
 
-import kotlinx.coroutines.flow.update
-
 import com.lab.vibrationanalyzer.domain.model.VibrationClass
-
+import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -1,33 +1,29 @@
 package com.lab.vibrationanalyzer.presentation.dashboard
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.data.sync.EventSyncManager
+import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
+import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
+import com.lab.vibrationanalyzer.domain.model.EventType
+import com.lab.vibrationanalyzer.domain.repository.CloudRepository
+import com.lab.vibrationanalyzer.domain.repository.EventSyncRepository
+import com.lab.vibrationanalyzer.domain.repository.StateEventRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.settings.SystemSettings
+import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
+import com.lab.vibrationanalyzer.domain.system.StorageWatchdog
+import com.lab.vibrationanalyzer.domain.usecase.thresholds.ObserveThresholdsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.receiveAsFlow
-
-import com.lab.vibrationanalyzer.core.error.ErrorHandler
-import com.lab.vibrationanalyzer.domain.repository.EventSyncRepository
-import com.lab.vibrationanalyzer.domain.system.StorageWatchdog
-import com.lab.vibrationanalyzer.domain.usecase.thresholds.ObserveThresholdsUseCase
-
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
-import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
-import com.lab.vibrationanalyzer.domain.repository.CloudRepository
-import com.lab.vibrationanalyzer.data.sync.EventSyncManager
-import com.lab.vibrationanalyzer.domain.repository.StateEventRepository
-import com.lab.vibrationanalyzer.domain.model.StorageHealth
-import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
-import com.lab.vibrationanalyzer.domain.model.EventType
-import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
-import com.lab.vibrationanalyzer.domain.model.StorageInfo
-import com.lab.vibrationanalyzer.domain.settings.SystemSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 

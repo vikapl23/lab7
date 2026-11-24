@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.monitor.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.FilterAlt
@@ -16,6 +14,7 @@ import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
 import com.lab.vibrationanalyzer.presentation.common.components.CodeBlock
 import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.monitor.MonitorState
 import com.lab.vibrationanalyzer.presentation.monitor.preview.MonitorPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors

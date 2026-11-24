@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.monitor.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.monitor.preview.MonitorPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 import com.lab.vibrationanalyzer.presentation.theme.color

@@ -1,7 +1,6 @@
 package com.lab.vibrationanalyzer.domain.model
 
 import com.lab.vibrationanalyzer.presentation.hub.components.symbol
-
 import java.util.Locale
 
 /**

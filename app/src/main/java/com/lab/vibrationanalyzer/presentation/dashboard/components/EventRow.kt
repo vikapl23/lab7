@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.dashboard.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +21,7 @@ import com.lab.vibrationanalyzer.presentation.common.format.formatTime
 import com.lab.vibrationanalyzer.presentation.dashboard.preview.DashboardPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 import com.lab.vibrationanalyzer.presentation.theme.colorOrNull
 
 /** Один запис таблиці state_events: час, тип, текст і чи він уже у хмарі. */

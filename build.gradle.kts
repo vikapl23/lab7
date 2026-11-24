@@ -4,4 +4,5 @@ plugins {
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.ksp) apply false   // ЛР5: кодогенерація Room
+    alias(libs.plugins.hilt) apply false  // ЛР7: Dependency Injection (Hilt)
 }

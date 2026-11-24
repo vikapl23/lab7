@@ -1,6 +1,5 @@
 package com.lab.vibrationanalyzer.domain.model
 
-import com.lab.vibrationanalyzer.domain.model.VibrationState
 
 /** Усе, на основі чого DecisionEngine приймає рішення. */
 data class DecisionInput(

@@ -1,6 +1,5 @@
 package com.lab.vibrationanalyzer.domain.model
 
-import com.lab.vibrationanalyzer.domain.model.VibrationState
 
 /** Хто ввімкнув актуатор. */
 enum class CommandSource(val title: String) {

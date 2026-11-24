@@ -1,9 +1,9 @@
 package com.lab.vibrationanalyzer.presentation.analytics
 
-import com.lab.vibrationanalyzer.domain.model.ChartPoint
 import com.lab.vibrationanalyzer.domain.engine.RecordingMode
-import com.lab.vibrationanalyzer.domain.model.VibrationState
+import com.lab.vibrationanalyzer.domain.model.ChartPoint
 import com.lab.vibrationanalyzer.domain.model.RecordStats
+import com.lab.vibrationanalyzer.domain.model.VibrationState
 
 /** Що показує графік. */
 enum class ChartRange(val title: String) {

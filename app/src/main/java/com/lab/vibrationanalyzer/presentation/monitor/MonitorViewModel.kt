@@ -1,25 +1,22 @@
 package com.lab.vibrationanalyzer.presentation.monitor
 
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
-
-import com.lab.vibrationanalyzer.core.error.ErrorHandler
-import com.lab.vibrationanalyzer.domain.usecase.thresholds.ObserveThresholdsUseCase
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.lab.vibrationanalyzer.domain.engine.MedianNoiseFilter
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.domain.device.AccelSample
+import com.lab.vibrationanalyzer.domain.device.ISensorReader
 import com.lab.vibrationanalyzer.domain.engine.NoiseFilter
 import com.lab.vibrationanalyzer.domain.engine.PatternSimulator
 import com.lab.vibrationanalyzer.domain.engine.VibrationAnalyzer
 import com.lab.vibrationanalyzer.domain.engine.WearSimulator
-import com.lab.vibrationanalyzer.domain.device.AccelSample
-import com.lab.vibrationanalyzer.domain.device.ISensorReader
+import com.lab.vibrationanalyzer.domain.model.toReading
 import com.lab.vibrationanalyzer.domain.repository.CloudRepository
 import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
-import com.lab.vibrationanalyzer.domain.model.toReading
 import com.lab.vibrationanalyzer.domain.settings.SystemSettings
+import com.lab.vibrationanalyzer.domain.usecase.thresholds.ObserveThresholdsUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow

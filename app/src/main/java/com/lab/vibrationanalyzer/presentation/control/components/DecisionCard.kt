@@ -1,9 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.control.components
 
-import com.lab.vibrationanalyzer.domain.engine.DecisionEngine
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.lab.vibrationanalyzer.domain.engine.DecisionEngine
 import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import com.lab.vibrationanalyzer.presentation.common.components.CodeBlock
 import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
@@ -20,8 +17,10 @@ import com.lab.vibrationanalyzer.presentation.common.components.SwitchRow
 import com.lab.vibrationanalyzer.presentation.control.ControlAction
 import com.lab.vibrationanalyzer.presentation.control.ControlState
 import com.lab.vibrationanalyzer.presentation.control.preview.ControlPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /**
  * DecisionEngine: правила, поточне значення і поріг.

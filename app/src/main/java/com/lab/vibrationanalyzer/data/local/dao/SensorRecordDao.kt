@@ -1,13 +1,11 @@
 package com.lab.vibrationanalyzer.data.local.dao
 
-import com.lab.vibrationanalyzer.domain.model.RecordStats
-
-import com.lab.vibrationanalyzer.data.local.entity.SensorRecordEntity
-
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.lab.vibrationanalyzer.data.local.entity.SensorRecordEntity
+import com.lab.vibrationanalyzer.domain.model.RecordStats
 import kotlinx.coroutines.flow.Flow
 
 /**

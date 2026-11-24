@@ -1,10 +1,10 @@
 package com.lab.vibrationanalyzer.data.repository
 
-import com.lab.vibrationanalyzer.domain.repository.SensorRecordRepository
-
+import com.lab.vibrationanalyzer.data.local.dao.SensorRecordDao
+import com.lab.vibrationanalyzer.data.local.entity.SensorRecordEntity
 import com.lab.vibrationanalyzer.domain.model.RecordStats
 import com.lab.vibrationanalyzer.domain.model.SensorRecord
-import com.lab.vibrationanalyzer.data.local.dao.SensorRecordDao
+import java.util.concurrent.Executors
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -16,7 +16,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.concurrent.Executors
 
 /**
  * ЛР5. Репозиторій перевіряємо з фальшивим DAO в пам'яті: справжній Room потребує Android
@@ -28,28 +27,28 @@ class SensorRecordRepositoryTest {
 
     /** Імітація таблиці: MutableStateFlow, як і Room, повторно віддає дані після кожної зміни. */
     private class FakeDao : SensorRecordDao {
-        val rows = MutableStateFlow<List<SensorRecord>>(emptyList())
+        val rows = MutableStateFlow<List<SensorRecordEntity>>(emptyList())
         var insertThread: String? = null
         private var nextId = 1L
 
-        override suspend fun insert(record: SensorRecord): Long {
+        override suspend fun insert(record: SensorRecordEntity): Long {
             insertThread = Thread.currentThread().name
             val id = nextId++
             rows.value = rows.value + record.copy(id = id)
             return id
         }
 
-        override fun observeLast(limit: Int): Flow<List<SensorRecord>> =
-            rows.map { it.sortedBy(SensorRecord::timestamp).takeLast(limit) }
+        override fun observeLast(limit: Int): Flow<List<SensorRecordEntity>> =
+            rows.map { it.sortedBy(SensorRecordEntity::timestamp).takeLast(limit) }
 
         override suspend fun getLast(limit: Int) =
-            rows.value.sortedByDescending(SensorRecord::timestamp).take(limit)
+            rows.value.sortedByDescending(SensorRecordEntity::timestamp).take(limit)
 
         override fun observeSince(since: Long) =
-            rows.map { list -> list.filter { it.timestamp >= since }.sortedBy(SensorRecord::timestamp) }
+            rows.map { list -> list.filter { it.timestamp >= since }.sortedBy(SensorRecordEntity::timestamp) }
 
         override fun observeTriggered(limit: Int) =
-            rows.map { list -> list.filter { it.actionTriggered }.sortedByDescending(SensorRecord::timestamp).take(limit) }
+            rows.map { list -> list.filter { it.actionTriggered }.sortedByDescending(SensorRecordEntity::timestamp).take(limit) }
 
         override fun observeStats(since: Long) = rows.map { list ->
             val l = list.filter { it.timestamp >= since }
@@ -70,7 +69,7 @@ class SensorRecordRepositoryTest {
         }
 
         override suspend fun deleteOldest(n: Int): Int {   // ЛР7
-            val victims = rows.value.sortedWith(compareBy(SensorRecord::timestamp, SensorRecord::id)).take(n).toSet()
+            val victims = rows.value.sortedWith(compareBy(SensorRecordEntity::timestamp, SensorRecordEntity::id)).take(n).toSet()
             rows.value = rows.value - victims
             return victims.size
         }
@@ -85,18 +84,18 @@ class SensorRecordRepositoryTest {
     @Test
     fun saveBuildsEntityAndReturnsId() = runTest {
         val dao = FakeDao()
-        val repo = SensorRecordRepository(dao, StandardTestDispatcher(testScheduler))
+        val repo = SensorRecordRepositoryImpl(dao, StandardTestDispatcher(testScheduler))
 
         val id = repo.save(value = 1.75f, actionTriggered = true, timestampMs = 123L)
 
         assertEquals(1L, id)
-        assertEquals(SensorRecord(id = 1, timestamp = 123L, sensorValue = 1.75f, actionTriggered = true), dao.rows.value.single())
+        assertEquals(SensorRecordEntity(id = 1, timestamp = 123L, sensorValue = 1.75f, actionTriggered = true), dao.rows.value.single())
     }
 
     @Test
     fun observeLastReturnsOnlyNewestInTimeOrder() = runTest {
         val dao = FakeDao()
-        val repo = SensorRecordRepository(dao, StandardTestDispatcher(testScheduler))
+        val repo = SensorRecordRepositoryImpl(dao, StandardTestDispatcher(testScheduler))
         repeat(60) { i -> repo.save(i / 10f, false, timestampMs = i * 1_000L) }
 
         val last = repo.observeLast(50).first()
@@ -109,7 +108,7 @@ class SensorRecordRepositoryTest {
     @Test
     fun triggeredHistoryAndStats() = runTest {
         val dao = FakeDao()
-        val repo = SensorRecordRepository(dao, StandardTestDispatcher(testScheduler))
+        val repo = SensorRecordRepositoryImpl(dao, StandardTestDispatcher(testScheduler))
         repo.save(0.2f, false, 1_000)
         repo.save(1.8f, true, 2_000)
         repo.save(2.0f, true, 3_000)
@@ -126,7 +125,7 @@ class SensorRecordRepositoryTest {
     @Test
     fun deleteOlderThanKeepsRecentRecords() = runTest {
         val dao = FakeDao()
-        val repo = SensorRecordRepository(dao, StandardTestDispatcher(testScheduler))
+        val repo = SensorRecordRepositoryImpl(dao, StandardTestDispatcher(testScheduler))
         repo.save(0.1f, false, 1_000)
         repo.save(0.1f, false, 9_000)
 
@@ -143,7 +142,7 @@ class SensorRecordRepositoryTest {
         val dispatcher = Executors.newSingleThreadExecutor { r -> Thread(r, "fake-io") }
             .asCoroutineDispatcher()
         try {
-            SensorRecordRepository(dao, dispatcher).save(0.5f, false, 1L)
+            SensorRecordRepositoryImpl(dao, dispatcher).save(0.5f, false, 1L)
             assertTrue(dao.insertThread!!.startsWith("fake-io"))
         } finally {
             dispatcher.close()

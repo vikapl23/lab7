@@ -1,15 +1,12 @@
 package com.lab.vibrationanalyzer.presentation.settings.components
 
-import com.lab.vibrationanalyzer.domain.engine.DecisionEngine
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material3.Button
@@ -23,9 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.lab.vibrationanalyzer.domain.engine.DecisionEngine
 import com.lab.vibrationanalyzer.domain.model.ThresholdField
 import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.settings.SettingsAction
 import com.lab.vibrationanalyzer.presentation.settings.SettingsState
 import com.lab.vibrationanalyzer.presentation.settings.preview.SettingsPreviewData

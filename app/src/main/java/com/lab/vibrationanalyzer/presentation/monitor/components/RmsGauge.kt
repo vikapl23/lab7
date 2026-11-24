@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.monitor.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin

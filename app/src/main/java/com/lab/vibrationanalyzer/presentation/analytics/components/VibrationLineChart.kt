@@ -1,13 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.analytics.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
-
-import com.lab.vibrationanalyzer.presentation.theme.StatusColors
-import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
-import com.lab.vibrationanalyzer.presentation.analytics.preview.AnalyticsPreviewData
-import androidx.compose.ui.tooling.preview.Preview
-
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -15,9 +7,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lab.vibrationanalyzer.domain.model.ChartPoint
+import com.lab.vibrationanalyzer.presentation.analytics.preview.AnalyticsPreviewData
+import com.lab.vibrationanalyzer.presentation.theme.StatusColors
+import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberBottom
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberStart

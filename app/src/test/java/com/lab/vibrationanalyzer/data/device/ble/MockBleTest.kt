@@ -4,7 +4,7 @@ import com.lab.vibrationanalyzer.domain.device.ble.BleConnectionState
 import com.lab.vibrationanalyzer.domain.device.ble.BleDevice
 import com.lab.vibrationanalyzer.domain.device.ble.BleLogEntry
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
-
+import kotlin.random.Random
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
@@ -19,7 +19,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 /**
  * Тести Bluetooth Interface Layer. Працюють на звичайній JVM:

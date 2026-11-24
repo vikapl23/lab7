@@ -7,8 +7,8 @@ import com.lab.vibrationanalyzer.domain.device.ble.BleLogEntry
 import com.lab.vibrationanalyzer.domain.device.ble.BleLogKind
 import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
-
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile.nameOf
+import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -22,7 +22,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.random.Random
 
 /**
  * Mock-реалізація [IBleConnector]: імітує BluetoothGatt і радіоканал до

@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.rules.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +23,7 @@ import com.lab.vibrationanalyzer.presentation.rules.RulesAction
 import com.lab.vibrationanalyzer.presentation.rules.preview.RulesPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Картка одного правила: назва, опис, перемикач, «Змінити» / «Видалити». */
 @Composable

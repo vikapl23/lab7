@@ -1,8 +1,5 @@
 package com.lab.vibrationanalyzer.domain.model
 
-import com.lab.vibrationanalyzer.domain.model.ActuatorReport
-import com.lab.vibrationanalyzer.domain.model.ControlCommand
-import kotlinx.coroutines.flow.Flow
 
 /** ЛР4. Як додаток дізнається про нові команди з хмари. */
 enum class ChannelMode(val title: String, val short: String) {

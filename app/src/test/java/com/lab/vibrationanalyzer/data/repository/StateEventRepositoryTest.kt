@@ -1,15 +1,11 @@
 package com.lab.vibrationanalyzer.data.repository
 
-import kotlinx.coroutines.flow.map
-
-import com.lab.vibrationanalyzer.domain.repository.StateEventRepository
-
-import com.lab.vibrationanalyzer.domain.model.StorageMode
-
-import com.lab.vibrationanalyzer.domain.model.StateEvent
 import com.lab.vibrationanalyzer.domain.model.EventType
+import com.lab.vibrationanalyzer.domain.model.StateEvent
+import com.lab.vibrationanalyzer.domain.model.StorageMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -25,7 +21,7 @@ class StateEventRepositoryTest {
     )
 
     private fun repo(dao: FakeStateEventDao, dispatcher: kotlinx.coroutines.CoroutineDispatcher, maxRows: Int = 10_000, extra: suspend () -> Int = { 0 }) =
-        StateEventRepository(
+        StateEventRepositoryImpl(
             dao = dao, ioDispatcher = dispatcher, maxRows = maxRows, trimEvery = 1,
             isDiskFull = { it is DiskFullException }, extraCleanup = extra
         )
@@ -79,7 +75,7 @@ class StateEventRepositoryTest {
     @Test
     fun ramBufferIsBounded() = runTest {
         val dao = FakeStateEventDao().apply { diskFull = true }
-        val r = StateEventRepository(dao, StandardTestDispatcher(testScheduler), memoryLimit = 3, isDiskFull = { it is DiskFullException })
+        val r = StateEventRepositoryImpl(dao, StandardTestDispatcher(testScheduler), memoryLimit = 3, isDiskFull = { it is DiskFullException })
         repeat(10) { r.log(event(it)) }
         assertEquals(3, r.storage.value.inMemory)
     }

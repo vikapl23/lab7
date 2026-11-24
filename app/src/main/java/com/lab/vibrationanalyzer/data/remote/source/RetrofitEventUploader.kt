@@ -1,22 +1,21 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
-import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
-
-import com.lab.vibrationanalyzer.data.remote.CloudConfig
-import com.lab.vibrationanalyzer.data.remote.api.CloudApi
-
-import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.lab.vibrationanalyzer.BuildConfig
+import com.lab.vibrationanalyzer.core.logging.AppLog
+import com.lab.vibrationanalyzer.data.remote.CloudConfig
+import com.lab.vibrationanalyzer.data.remote.api.CloudApi
+import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 /**
  * ЛР7. Відправка журналу подій у хмару (Retrofit + Gson).
@@ -52,7 +51,7 @@ class RetrofitEventUploader(
         .addInterceptor(
             HttpLoggingInterceptor { message ->
                 AppLog.d(TAG, message.replace(AUTH_REGEX, "auth=***"))
-            }.apply { level = HttpLoggingInterceptor.Level.BODY }
+            }.apply { level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE }
         )
         .build()
 

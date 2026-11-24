@@ -15,15 +15,15 @@ import com.lab.vibrationanalyzer.domain.repository.ThresholdsRepository
 import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.settings.SystemSettings
 import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
-import com.lab.vibrationanalyzer.domain.system.SystemMessageSource
 import com.lab.vibrationanalyzer.domain.system.StorageWatchdog
+import com.lab.vibrationanalyzer.domain.system.SystemMessageSource
 import dagger.Lazy
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.CoroutineScope
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
 
 /**
  * ЛР7: системний шар — те, що працює весь час життя процесу незалежно від відкритої вкладки.

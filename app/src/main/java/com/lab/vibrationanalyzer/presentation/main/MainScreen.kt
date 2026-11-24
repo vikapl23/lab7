@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lab.vibrationanalyzer.presentation.analytics.AnalyticsScreen
 import com.lab.vibrationanalyzer.presentation.cloud.CloudEvent
@@ -23,11 +24,10 @@ import com.lab.vibrationanalyzer.presentation.hub.HubScreen
 import com.lab.vibrationanalyzer.presentation.main.components.AppTopBar
 import com.lab.vibrationanalyzer.presentation.monitor.MonitorScreen
 import com.lab.vibrationanalyzer.presentation.rules.RulesScreen
-import com.lab.vibrationanalyzer.presentation.settings.SettingsScreen
 import com.lab.vibrationanalyzer.presentation.settings.SettingsContent
+import com.lab.vibrationanalyzer.presentation.settings.SettingsScreen
 import com.lab.vibrationanalyzer.presentation.settings.preview.SettingsPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
-import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * ЛР7. Головний екран: верхня панель з вкладками, вміст вибраної вкладки і один спільний

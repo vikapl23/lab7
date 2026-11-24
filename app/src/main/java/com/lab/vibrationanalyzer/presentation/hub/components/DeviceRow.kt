@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.hub.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.FilledTonalButton
@@ -17,6 +15,7 @@ import com.lab.vibrationanalyzer.presentation.hub.preview.HubPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.AppTextStyles
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Знайдений BLE-пристрій: назва, MAC, RSSI, чи підтримується, кнопка «Підключити». */
 @Composable

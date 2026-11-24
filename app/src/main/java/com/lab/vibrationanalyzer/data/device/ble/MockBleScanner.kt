@@ -3,12 +3,11 @@ package com.lab.vibrationanalyzer.data.device.ble
 import com.lab.vibrationanalyzer.domain.device.ble.BleDevice
 import com.lab.vibrationanalyzer.domain.device.ble.IBleScanner
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
-
+import java.util.UUID
+import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import java.util.UUID
-import kotlin.random.Random
 
 /**
  * Імітація сканування: через [discoveryDelayMs] (2 с) «знаходить» наш

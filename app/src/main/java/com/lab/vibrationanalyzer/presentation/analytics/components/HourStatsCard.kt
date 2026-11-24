@@ -1,8 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.analytics.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +13,10 @@ import com.lab.vibrationanalyzer.domain.model.RecordStats
 import com.lab.vibrationanalyzer.presentation.analytics.preview.AnalyticsPreviewData
 import com.lab.vibrationanalyzer.presentation.common.components.MetricTile
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Статистика за останню годину (SQL: COUNT, AVG, MAX). */
 @Composable

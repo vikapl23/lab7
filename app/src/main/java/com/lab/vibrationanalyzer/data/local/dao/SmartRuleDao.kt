@@ -1,12 +1,11 @@
 package com.lab.vibrationanalyzer.data.local.dao
 
-import com.lab.vibrationanalyzer.data.local.entity.SmartRuleEntity
-
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.lab.vibrationanalyzer.data.local.entity.SmartRuleEntity
 import kotlinx.coroutines.flow.Flow
 
 /** ЛР7. DAO таблиці `smart_rules`. */

@@ -1,8 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.control.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +18,9 @@ import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
 import com.lab.vibrationanalyzer.presentation.control.ControlState
 import com.lab.vibrationanalyzer.presentation.control.preview.ControlPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 import com.lab.vibrationanalyzer.presentation.theme.lampColor
 
 /** Віртуальні виконавчі пристрої: лампа-прожектор і сирена. */

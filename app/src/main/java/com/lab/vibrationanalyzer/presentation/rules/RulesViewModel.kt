@@ -1,37 +1,34 @@
 package com.lab.vibrationanalyzer.presentation.rules
 
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
-
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.domain.engine.RuleValidator
+import com.lab.vibrationanalyzer.domain.model.RuleMetric
+import com.lab.vibrationanalyzer.domain.model.RuleSample
+import com.lab.vibrationanalyzer.domain.model.SmartRule
+import com.lab.vibrationanalyzer.domain.model.VibrationClass
+import com.lab.vibrationanalyzer.domain.model.VibrationReading
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
 import com.lab.vibrationanalyzer.domain.usecase.rules.DeleteRuleUseCase
 import com.lab.vibrationanalyzer.domain.usecase.rules.ObserveRulesUseCase
 import com.lab.vibrationanalyzer.domain.usecase.rules.RestoreDefaultRulesUseCase
 import com.lab.vibrationanalyzer.domain.usecase.rules.RuleDraft
 import com.lab.vibrationanalyzer.domain.usecase.rules.SaveRuleUseCase
 import com.lab.vibrationanalyzer.domain.usecase.rules.SetRuleEnabledUseCase
-
-import com.lab.vibrationanalyzer.domain.engine.RuleValidator
-import com.lab.vibrationanalyzer.domain.model.RuleMetric
-import com.lab.vibrationanalyzer.domain.model.RuleSample
-import com.lab.vibrationanalyzer.domain.model.SmartRule
-
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.lab.vibrationanalyzer.domain.model.VibrationClass
-import com.lab.vibrationanalyzer.domain.repository.SmartRuleRepository
-import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
-import com.lab.vibrationanalyzer.domain.model.EventType
-import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -69,9 +66,11 @@ class RulesViewModel @Inject constructor(
             }
         }
         // Поточні значення — 4 рази на секунду (частіше людина не прочитає, а екран не перемальовується зайве)
+        // Поточні значення показників: не частіше ніж раз на LIVE_PERIOD_MS (сенсор дає ~50 відліків/с).
+        // conflate + delay після оновлення: коли сенсор мовчить, ViewModel нічого не робить (без опитування).
         viewModelScope.launch {
-            while (isActive) {
-                refreshLiveValues()
+            live.latest.filterNotNull().conflate().collect { r ->
+                refreshLiveValues(r)
                 delay(LIVE_PERIOD_MS)
             }
         }
@@ -167,8 +166,7 @@ class RulesViewModel @Inject constructor(
         return sb.toString().take(MAX_NUMBER_LENGTH)
     }
 
-    private fun refreshLiveValues() {
-        val r = live.latest.value ?: return
+    private fun refreshLiveValues(r: VibrationReading) {
         val insight = live.aiInsight.value
         val sample = RuleSample(
             timestampMs = r.timestampMs, x = r.fx, y = r.fy, z = r.fz, magnitude = r.magnitude,

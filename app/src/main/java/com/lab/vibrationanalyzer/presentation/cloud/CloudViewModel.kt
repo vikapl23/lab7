@@ -1,21 +1,18 @@
 package com.lab.vibrationanalyzer.presentation.cloud
 
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
-
-import com.lab.vibrationanalyzer.core.error.ErrorHandler
-import com.lab.vibrationanalyzer.core.error.ErrorMapper
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.GsonBuilder
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.core.error.ErrorMapper
 import com.lab.vibrationanalyzer.domain.device.INetworkMonitor
-import com.lab.vibrationanalyzer.data.remote.CloudConfig
 import com.lab.vibrationanalyzer.domain.model.CloudRecord
-import com.lab.vibrationanalyzer.domain.repository.CloudRepository
 import com.lab.vibrationanalyzer.domain.model.OfferResult
-import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.model.toSensorData
+import com.lab.vibrationanalyzer.domain.repository.CloudRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

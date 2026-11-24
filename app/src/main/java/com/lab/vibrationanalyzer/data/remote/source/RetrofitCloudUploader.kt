@@ -1,19 +1,19 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
+import com.google.gson.JsonElement
+import com.lab.vibrationanalyzer.BuildConfig
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.lab.vibrationanalyzer.data.remote.CloudConfig
 import com.lab.vibrationanalyzer.data.remote.api.CloudApi
-
-import com.lab.vibrationanalyzer.core.logging.AppLog
-import com.google.gson.JsonElement
 import com.lab.vibrationanalyzer.domain.model.SensorData
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 /**
  * ЛР3. Відправка даних у хмару через Retrofit 2 + Gson.
@@ -34,7 +34,7 @@ class RetrofitCloudUploader(private val config: CloudConfig) : ICloudUploader {
         .addInterceptor(
             HttpLoggingInterceptor { message ->
                 AppLog.d(TAG, message.replace(AUTH_REGEX, "auth=***"))   // ключ не потрапить у Logcat
-            }.apply { level = HttpLoggingInterceptor.Level.BODY }
+            }.apply { level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE }
         )
         .build()
 

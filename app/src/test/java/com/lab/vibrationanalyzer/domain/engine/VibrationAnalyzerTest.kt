@@ -1,14 +1,12 @@
 package com.lab.vibrationanalyzer.domain.engine
 
 import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
-
 import com.lab.vibrationanalyzer.domain.model.VibrationState
-
+import kotlin.math.PI
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.PI
-import kotlin.math.sin
 
 class VibrationAnalyzerTest {
 

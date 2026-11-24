@@ -1,10 +1,9 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
-import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
-
-import com.lab.vibrationanalyzer.data.remote.CloudConfig
-
 import com.google.gson.JsonParser
+import com.lab.vibrationanalyzer.data.remote.CloudConfig
+import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
+import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -13,7 +12,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.IOException
 
 /** ЛР7. Формат запиту журналу подій у Firebase (multi-path PATCH) і в звичайний REST. */
 class RetrofitEventUploaderTest {

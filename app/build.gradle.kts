@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)   // ЛР5: KSP генерує код Room (реалізації DAO і бази) під час збірки
+    alias(libs.plugins.hilt)  // ЛР7: Hilt генерує граф залежностей (теж через KSP)
+    jacoco                    // ЛР7: звіт покриття unit-тестами
 }
 
 /*
@@ -54,6 +56,18 @@ val googleServices: Map<String, String> = run {
 }
 fun gs(name: String): String = googleServices[name].orEmpty().replace("\"", "\\\"")
 
+/*
+ * ЛР7. Підпис release-збірки. Паролі і шлях до keystore — у keystore.properties у корені проєкту
+ * (файл у .gitignore, у git і zip НЕ потрапляє). Приклад — keystore.properties.example.
+ * Якщо файлу немає, release-збірка просто буде непідписаною (bundleRelease однаково працює).
+ */
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val hasReleaseKeystore = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !keystoreProps.getProperty(it).isNullOrBlank() }
+
 android {
     namespace = "com.lab.vibrationanalyzer"
     compileSdk = 35
@@ -79,13 +93,38 @@ android {
         buildConfigField("String", "FIREBASE_DB_URL", "\"${gs("dbUrl")}\"")
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
+    /*
+     * ЛР7. Чітке розділення debug / release:
+     *  - debug:   логи в Logcat (src/debug/.../LoggingModule → LogcatLogger), HTTP-журнал, LeakCanary,
+     *             покриття тестами (JaCoCo), суфікс версії «-debug»;
+     *  - release: логи вимкнено (src/release/.../LoggingModule → NoOpLogger), HTTP-журнал NONE,
+     *             R8 зменшує й обфускує код, прибирає зайві ресурси, підпис із keystore.properties.
+     */
     buildTypes {
+        debug {
+            versionNameSuffix = "-debug"
+            enableUnitTestCoverage = true
+        }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseKeystore) signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
@@ -122,7 +161,12 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.material.icons.extended)   // ЛР7: іконки карток і вкладок
     debugImplementation(libs.androidx.ui.tooling)
+
+    // ЛР7: Hilt — Dependency Injection (модулі в core/di, @HiltViewModel у presentation)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
 
     // ЛР3: мережа — Retrofit 2 + Gson (JSON) + журнал HTTP-запитів у Logcat
     implementation(libs.retrofit)
@@ -153,4 +197,40 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)   // ЛР3: локальний «сервер» для тестів Retrofit
+}
+
+/*
+ * ЛР7. Звіт покриття unit-тестами (JaCoCo):  ./gradlew jacocoTestReport
+ * HTML: app/build/reports/jacoco/jacocoTestReport/html/index.html
+ * Рахуємо логіку (domain, data, ViewModel). UI-код Compose, DI-модулі, згенерований код
+ * (Hilt, Room, BuildConfig) і класи, яким потрібен справжній Android (сенсор, BLE, камера,
+ * TFLite, Firebase SDK), виключені — їх перевіряють на пристрої, а не JVM-тестами.
+ */
+val coverageExcludes = listOf(
+    "**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*",
+    "**/*_Hilt*.*", "**/Hilt_*.*", "**/*_Factory*.*", "**/*_MembersInjector*.*", "**/*Module_*.*",
+    "**/dagger/**", "**/hilt_aggregated_deps/**", "**/*_Impl*.*",
+    "**/core/di/**", "**/MainActivity*.*", "**/SmartVibrationApp*.*",
+    "**/presentation/theme/**", "**/presentation/**/components/**", "**/presentation/**/preview/**",
+    "**/presentation/**/*ScreenKt*.*", "**/presentation/**/ComposableSingletons*.*",
+    "**/presentation/common/snackbar/**", "**/presentation/common/format/**", "**/presentation/main/ScreenViewModels*.*",
+    "**/data/local/db/**", "**/data/device/actuator/**", "**/data/device/ml/**", "**/data/device/sensor/**",
+    "**/data/device/system/**", "**/data/remote/source/FirebaseSdk*.*",
+    "**/data/local/prefs/SharedPrefs*.*", "**/core/logging/LogcatLogger*.*"
+)
+
+tasks.register<JacocoReport>("jacocoTestReport") {
+    dependsOn("testDebugUnitTest")
+    group = "verification"
+    description = "Звіт покриття unit-тестами (debug)"
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+    val kotlinClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) { exclude(coverageExcludes) }
+    classDirectories.setFrom(kotlinClasses)
+    sourceDirectories.setFrom(files("src/main/java", "src/debug/java"))
+    executionData.setFrom(fileTree(layout.buildDirectory) {
+        include("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec", "jacoco/testDebugUnitTest.exec")
+    })
 }

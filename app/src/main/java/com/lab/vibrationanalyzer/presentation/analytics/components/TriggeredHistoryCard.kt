@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.analytics.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -20,6 +18,7 @@ import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
 import com.lab.vibrationanalyzer.presentation.common.components.StatusDot
 import com.lab.vibrationanalyzer.presentation.common.format.formatDateTime
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.AppTextStyles
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme

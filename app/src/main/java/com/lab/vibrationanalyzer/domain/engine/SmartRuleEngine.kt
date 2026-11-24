@@ -1,13 +1,12 @@
 package com.lab.vibrationanalyzer.domain.engine
 
-import kotlinx.coroutines.flow.map
-
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleEvaluation
 import com.lab.vibrationanalyzer.domain.model.RuleFiring
 import com.lab.vibrationanalyzer.domain.model.RuleOutputs
 import com.lab.vibrationanalyzer.domain.model.RuleSample
 import com.lab.vibrationanalyzer.domain.model.SmartRule
+import kotlinx.coroutines.flow.map
 
 /**
  * ЛР7. Двигун smart-правил. Викликається на кожен відлік сенсора (~50 разів/с).

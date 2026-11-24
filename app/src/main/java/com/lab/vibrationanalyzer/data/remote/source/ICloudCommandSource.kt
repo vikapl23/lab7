@@ -1,8 +1,7 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
-import com.lab.vibrationanalyzer.domain.model.ChannelMode
-
 import com.lab.vibrationanalyzer.domain.model.ActuatorReport
+import com.lab.vibrationanalyzer.domain.model.ChannelMode
 import com.lab.vibrationanalyzer.domain.model.ControlCommand
 import kotlinx.coroutines.flow.Flow
 

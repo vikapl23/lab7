@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.cloud.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ReceiptLong
@@ -14,6 +12,7 @@ import com.lab.vibrationanalyzer.domain.model.CloudRecord
 import com.lab.vibrationanalyzer.presentation.cloud.preview.CloudPreviewData
 import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 
 /** Журнал відправок у хмару (найновіші зверху). */

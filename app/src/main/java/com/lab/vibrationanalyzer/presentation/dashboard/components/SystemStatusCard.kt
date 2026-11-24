@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.dashboard.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -28,6 +26,7 @@ import com.lab.vibrationanalyzer.presentation.common.components.HeroStatusCard
 import com.lab.vibrationanalyzer.presentation.common.components.Pill
 import com.lab.vibrationanalyzer.presentation.dashboard.DashboardState
 import com.lab.vibrationanalyzer.presentation.dashboard.preview.DashboardPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.AppTextStyles
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 import com.lab.vibrationanalyzer.presentation.theme.color

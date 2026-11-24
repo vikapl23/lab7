@@ -1,10 +1,8 @@
 package com.lab.vibrationanalyzer.domain.engine
 
-import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
-
-import com.lab.vibrationanalyzer.domain.model.VibrationState
-
 import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
+import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
+import com.lab.vibrationanalyzer.domain.model.VibrationState
 import kotlin.math.sqrt
 
 /**

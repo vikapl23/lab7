@@ -2,8 +2,8 @@ package com.lab.vibrationanalyzer.domain.usecase.thresholds
 
 import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import com.lab.vibrationanalyzer.domain.repository.ThresholdsRepository
-import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.StateFlow
 
 /** Поточні пороги тривоги (оновлюються одразу після збереження). */
 class ObserveThresholdsUseCase @Inject constructor(private val repository: ThresholdsRepository) {

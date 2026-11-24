@@ -1,22 +1,18 @@
 package com.lab.vibrationanalyzer.data.repository
 
-import kotlinx.coroutines.flow.map
-
-import com.lab.vibrationanalyzer.domain.repository.ControlRepository
-
-import com.lab.vibrationanalyzer.domain.model.ChannelStatus
-
-import com.lab.vibrationanalyzer.domain.model.ActuatorReport
-import com.lab.vibrationanalyzer.domain.model.ControlCommand
-
-import com.lab.vibrationanalyzer.domain.model.ChannelMode
 import com.lab.vibrationanalyzer.data.remote.source.ControlUpdate
 import com.lab.vibrationanalyzer.data.remote.source.IActuatorFeedback
 import com.lab.vibrationanalyzer.data.remote.source.ICloudCommandSource
+import com.lab.vibrationanalyzer.domain.model.ActuatorReport
+import com.lab.vibrationanalyzer.domain.model.ChannelMode
+import com.lab.vibrationanalyzer.domain.model.ChannelStatus
+import com.lab.vibrationanalyzer.domain.model.ControlCommand
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -26,7 +22,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 /** ЛР4. Репозиторій керування з фейковими каналом і «сервером». */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,7 +51,7 @@ class ControlRepositoryTest {
     private val stream = FakeSource(ChannelMode.EVENT_DRIVEN)
     private val polling = FakeSource(ChannelMode.POLLING)
     private val feedback = FakeFeedback()
-    private val repo = ControlRepository(
+    private val repo = ControlRepositoryImpl(
         sources = mapOf(ChannelMode.EVENT_DRIVEN to stream, ChannelMode.POLLING to polling),
         feedback = feedback,
         clock = { 1_000L }
@@ -67,7 +62,7 @@ class ControlRepositoryTest {
 
     @Test
     fun notConfiguredWithoutSources() {
-        val r = ControlRepository(emptyMap(), null)
+        val r = ControlRepositoryImpl(emptyMap(), null)
         assertEquals(ChannelStatus.NOT_CONFIGURED, r.state.value.status)
         assertFalse(r.isConfigured)
     }
@@ -112,7 +107,7 @@ class ControlRepositoryTest {
                 throw IOException("Unable to resolve host")
             }
         }
-        val r = ControlRepository(mapOf(ChannelMode.EVENT_DRIVEN to flaky), null, retryDelaysMs = listOf(1_000, 2_000))
+        val r = ControlRepositoryImpl(mapOf(ChannelMode.EVENT_DRIVEN to flaky), null, retryDelaysMs = listOf(1_000, 2_000))
         val job = launch { r.listen(ChannelMode.EVENT_DRIVEN) }
         runCurrent()
         assertEquals(1, attempts)
@@ -159,7 +154,7 @@ class ControlRepositoryTest {
 
     @Test
     fun logKeepsNewestFirstAndLimited() {
-        val r = ControlRepository(emptyMap(), null, logSize = 3)
+        val r = ControlRepositoryImpl(emptyMap(), null, logSize = 3)
         repeat(5) { r.addLog("запис $it") }
         assertEquals(listOf("запис 4", "запис 3", "запис 2"), r.state.value.log.map { it.text })
     }

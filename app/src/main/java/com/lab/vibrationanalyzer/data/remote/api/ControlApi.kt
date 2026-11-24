@@ -1,6 +1,5 @@
 package com.lab.vibrationanalyzer.data.remote.api
 
-
 import com.google.gson.JsonElement
 import com.lab.vibrationanalyzer.domain.model.ActuatorReport
 import retrofit2.Response

@@ -1,7 +1,6 @@
 package com.lab.vibrationanalyzer.domain.settings
 
 import com.lab.vibrationanalyzer.domain.repository.SettingsStorage
-
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

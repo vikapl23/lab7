@@ -1,11 +1,9 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
-import com.lab.vibrationanalyzer.data.remote.CloudConfig
-
 import com.google.gson.JsonParser
+import com.lab.vibrationanalyzer.data.remote.CloudConfig
 import com.lab.vibrationanalyzer.domain.model.ActuatorReport
 import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking

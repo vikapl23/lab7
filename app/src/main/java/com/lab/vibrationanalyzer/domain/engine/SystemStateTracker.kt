@@ -2,7 +2,6 @@ package com.lab.vibrationanalyzer.domain.engine
 
 import com.lab.vibrationanalyzer.domain.model.EventType
 import com.lab.vibrationanalyzer.domain.model.SystemStatus
-
 import com.lab.vibrationanalyzer.domain.model.VibrationClass
 import com.lab.vibrationanalyzer.domain.model.VibrationState
 

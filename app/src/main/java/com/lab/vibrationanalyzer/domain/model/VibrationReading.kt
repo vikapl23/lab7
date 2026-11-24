@@ -1,6 +1,5 @@
 package com.lab.vibrationanalyzer.domain.model
 
-import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
 import com.lab.vibrationanalyzer.domain.model.VibrationState
 
 /** Модель даних, з якою працюють ViewModel: короткий підсумок одного відліку. */

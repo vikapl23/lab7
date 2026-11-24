@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.cloud.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Slider
@@ -15,6 +13,7 @@ import com.lab.vibrationanalyzer.presentation.cloud.CloudState
 import com.lab.vibrationanalyzer.presentation.cloud.preview.CloudPreviewData
 import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 
 /** Налаштування відправки: інтервал і Δ. Повзунки обмежують значення, тому некоректного введення тут бути не може. */

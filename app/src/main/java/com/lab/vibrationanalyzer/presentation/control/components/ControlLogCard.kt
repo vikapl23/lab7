@@ -1,8 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.control.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.History
@@ -18,9 +15,11 @@ import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
 import com.lab.vibrationanalyzer.presentation.common.format.formatTime
 import com.lab.vibrationanalyzer.presentation.control.preview.ControlPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.AppTextStyles
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Журнал команд і помилок каналу керування. */
 @Composable

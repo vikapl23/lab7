@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.monitor
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +29,7 @@ import com.lab.vibrationanalyzer.presentation.monitor.components.WearCard
 import com.lab.vibrationanalyzer.presentation.monitor.preview.MonitorPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 @Composable
 fun MonitorScreen(

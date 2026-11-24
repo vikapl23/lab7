@@ -1,8 +1,7 @@
 package com.lab.vibrationanalyzer.domain.system
 
-import com.lab.vibrationanalyzer.domain.model.StorageInfo
-
 import com.lab.vibrationanalyzer.domain.device.IStorageMonitor
+import com.lab.vibrationanalyzer.domain.model.StorageInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

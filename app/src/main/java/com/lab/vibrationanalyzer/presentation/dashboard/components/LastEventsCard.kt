@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.dashboard.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.runtime.Composable
@@ -11,6 +9,7 @@ import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
 import com.lab.vibrationanalyzer.presentation.dashboard.DashboardState
 import com.lab.vibrationanalyzer.presentation.dashboard.preview.DashboardPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 

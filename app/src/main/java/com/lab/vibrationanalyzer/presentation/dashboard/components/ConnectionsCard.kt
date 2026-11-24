@@ -1,10 +1,9 @@
 package com.lab.vibrationanalyzer.presentation.dashboard.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -20,11 +19,11 @@ import com.lab.vibrationanalyzer.presentation.common.format.formatTime
 import com.lab.vibrationanalyzer.presentation.dashboard.DashboardAction
 import com.lab.vibrationanalyzer.presentation.dashboard.DashboardState
 import com.lab.vibrationanalyzer.presentation.dashboard.preview.DashboardPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 import com.lab.vibrationanalyzer.presentation.theme.cloudColor
 import com.lab.vibrationanalyzer.presentation.theme.color
-import androidx.compose.material.icons.outlined.Link
 
 /** Статус інтернету, хмари (телеметрія + журнал подій) і Bluetooth-хаба. */
 @Composable

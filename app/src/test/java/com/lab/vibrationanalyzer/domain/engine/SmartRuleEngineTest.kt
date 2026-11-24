@@ -5,7 +5,6 @@ import com.lab.vibrationanalyzer.domain.model.RuleMetric
 import com.lab.vibrationanalyzer.domain.model.RuleOperator
 import com.lab.vibrationanalyzer.domain.model.RuleSample
 import com.lab.vibrationanalyzer.domain.model.SmartRule
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

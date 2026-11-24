@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.dashboard.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -28,6 +26,7 @@ import com.lab.vibrationanalyzer.presentation.control.preview.ControlPreviewData
 import com.lab.vibrationanalyzer.presentation.dashboard.DashboardAction
 import com.lab.vibrationanalyzer.presentation.dashboard.DashboardState
 import com.lab.vibrationanalyzer.presentation.dashboard.preview.DashboardPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 
 /**

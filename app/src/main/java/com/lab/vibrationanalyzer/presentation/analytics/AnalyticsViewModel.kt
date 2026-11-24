@@ -1,22 +1,20 @@
 package com.lab.vibrationanalyzer.presentation.analytics
 
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
-
-import com.lab.vibrationanalyzer.core.error.ErrorHandler
-import com.lab.vibrationanalyzer.domain.usecase.thresholds.ObserveThresholdsUseCase
-
-import com.lab.vibrationanalyzer.core.logging.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.lab.vibrationanalyzer.domain.engine.ChartDownsampler
-import com.lab.vibrationanalyzer.domain.model.ChartPoint
 import com.lab.vibrationanalyzer.domain.engine.RecordingMode
 import com.lab.vibrationanalyzer.domain.engine.RecordingPolicy
-import com.lab.vibrationanalyzer.domain.repository.SensorRecordRepository
-import com.lab.vibrationanalyzer.domain.model.VibrationReading
-import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.model.ChartPoint
 import com.lab.vibrationanalyzer.domain.model.SensorRecord
+import com.lab.vibrationanalyzer.domain.model.VibrationReading
+import com.lab.vibrationanalyzer.domain.repository.SensorRecordRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.usecase.thresholds.ObserveThresholdsUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay

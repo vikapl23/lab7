@@ -1,9 +1,8 @@
 package com.lab.vibrationanalyzer.domain.engine.ai
 
-import kotlinx.coroutines.flow.map
-
 import com.lab.vibrationanalyzer.domain.model.AiInsight
 import com.lab.vibrationanalyzer.domain.model.VibrationClass
+import kotlinx.coroutines.flow.map
 
 /**
  * ЛР6. Згладжування прогнозів і рішення «аномалія / висока активність».

@@ -1,8 +1,6 @@
 package com.lab.vibrationanalyzer.presentation.cloud.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-import com.lab.vibrationanalyzer.presentation.theme.color
-
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
@@ -10,7 +8,6 @@ import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,8 +16,10 @@ import com.lab.vibrationanalyzer.domain.model.SyncStatus
 import com.lab.vibrationanalyzer.presentation.cloud.CloudState
 import com.lab.vibrationanalyzer.presentation.cloud.preview.CloudPreviewData
 import com.lab.vibrationanalyzer.presentation.common.components.HeroStatusCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 import com.lab.vibrationanalyzer.presentation.theme.cloudColor
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Великий індикатор: зелений — останній запит успішний, червоний — помилка/Pending. */
 @Composable

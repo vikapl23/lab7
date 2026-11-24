@@ -1,27 +1,26 @@
 package com.lab.vibrationanalyzer.domain.system
 
-import kotlinx.coroutines.flow.map
-
-import com.lab.vibrationanalyzer.domain.model.EventType
-import com.lab.vibrationanalyzer.domain.model.SystemStatus
-import com.lab.vibrationanalyzer.data.local.prefs.InMemorySettingsStorage
-import com.lab.vibrationanalyzer.domain.settings.SystemSettings
-
-import com.lab.vibrationanalyzer.domain.model.AiInsight
-import com.lab.vibrationanalyzer.domain.model.VibrationClass
-import com.lab.vibrationanalyzer.domain.model.VibrationState
 import com.lab.vibrationanalyzer.data.device.ble.MockBleConnector
 import com.lab.vibrationanalyzer.data.device.ble.VirtualVibroHub
+import com.lab.vibrationanalyzer.data.local.prefs.InMemorySettingsStorage
 import com.lab.vibrationanalyzer.data.repository.FakeStateEventDao
-import com.lab.vibrationanalyzer.domain.repository.StateEventRepository
-import com.lab.vibrationanalyzer.domain.model.VibrationReading
-import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
+import com.lab.vibrationanalyzer.data.repository.StateEventRepositoryImpl
+import com.lab.vibrationanalyzer.data.repository.VibrationRepositoryImpl
+import com.lab.vibrationanalyzer.domain.model.AiInsight
+import com.lab.vibrationanalyzer.domain.model.EventType
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleMetric
 import com.lab.vibrationanalyzer.domain.model.RuleOperator
 import com.lab.vibrationanalyzer.domain.model.SmartRule
+import com.lab.vibrationanalyzer.domain.model.SystemStatus
+import com.lab.vibrationanalyzer.domain.model.VibrationClass
+import com.lab.vibrationanalyzer.domain.model.VibrationReading
+import com.lab.vibrationanalyzer.domain.model.VibrationState
+import com.lab.vibrationanalyzer.domain.settings.SystemSettings
+import kotlin.random.Random
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -31,7 +30,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 /**
  * ЛР7. Наскрізний сценарій без емулятора:
@@ -42,9 +40,9 @@ class SmartSystemOrchestratorTest {
 
     private class Env(scope: TestScope, autoConnect: Boolean = true, rules: List<SmartRule> = emptyList()) {
         var now = 1_000_000L
-        val live = VibrationRepository()
+        val live = VibrationRepositoryImpl()
         val dao = FakeStateEventDao()
-        val events = StateEventRepository(dao, StandardTestDispatcher(scope.testScheduler))
+        val events = StateEventRepositoryImpl(dao, StandardTestDispatcher(scope.testScheduler))
         val hub = VirtualVibroHub()
         val ble = MockBleConnector(scope.backgroundScope, hub, Random(7))
         val settings = SystemSettings(InMemorySettingsStorage()).apply { setBleAutoConnect(autoConnect) }

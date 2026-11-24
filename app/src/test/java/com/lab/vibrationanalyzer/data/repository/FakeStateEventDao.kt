@@ -1,14 +1,14 @@
 package com.lab.vibrationanalyzer.data.repository
 
-import com.lab.vibrationanalyzer.domain.model.StateEvent
 import com.lab.vibrationanalyzer.data.local.dao.StateEventDao
+import com.lab.vibrationanalyzer.data.local.entity.StateEventEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 /** ЛР7. «Таблиця» state_events у пам'яті для JVM-тестів (поводиться як Room: Flow оновлюється після змін). */
 class FakeStateEventDao : StateEventDao {
-    val rows = MutableStateFlow<List<StateEvent>>(emptyList())
+    val rows = MutableStateFlow<List<StateEventEntity>>(emptyList())
     private var nextId = 1L
 
     /** Імітація повного диска: поки true, insert кидає [DiskFullException]. */
@@ -16,7 +16,7 @@ class FakeStateEventDao : StateEventDao {
     /** Скільки ще insert'ів вдадуться, перш ніж диск «заповниться» (null — без обмеження). */
     var insertsBeforeFull: Int? = null
 
-    override suspend fun insert(event: StateEvent): Long {
+    override suspend fun insert(event: StateEventEntity): Long {
         insertsBeforeFull?.let { left ->
             if (left <= 0) diskFull = true else insertsBeforeFull = left - 1
         }
@@ -26,8 +26,8 @@ class FakeStateEventDao : StateEventDao {
         return id
     }
 
-    override fun observeLast(limit: Int): Flow<List<StateEvent>> =
-        rows.map { list -> list.sortedWith(compareByDescending<StateEvent> { it.timestamp }.thenByDescending { it.id }).take(limit) }
+    override fun observeLast(limit: Int): Flow<List<StateEventEntity>> =
+        rows.map { list -> list.sortedWith(compareByDescending<StateEventEntity> { it.timestamp }.thenByDescending { it.id }).take(limit) }
 
     override suspend fun getUnsynced(limit: Int) = rows.value.filter { !it.synced }.sortedBy { it.id }.take(limit)
 

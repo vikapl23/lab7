@@ -1,7 +1,6 @@
 package com.lab.vibrationanalyzer.data.device.ble
 
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

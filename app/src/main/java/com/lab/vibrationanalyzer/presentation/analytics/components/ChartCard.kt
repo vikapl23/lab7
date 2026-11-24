@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.analytics.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +17,7 @@ import com.lab.vibrationanalyzer.presentation.analytics.preview.AnalyticsPreview
 import com.lab.vibrationanalyzer.presentation.common.components.ChoiceChips
 import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 
 /** Графік RMS з БД (Vico LineChart) + перемикач діапазону. */

@@ -1,12 +1,11 @@
 package com.lab.vibrationanalyzer.domain.engine
 
-import com.lab.vibrationanalyzer.presentation.hub.components.symbol
-
 import com.lab.vibrationanalyzer.core.error.ValidationException
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleMetric
 import com.lab.vibrationanalyzer.domain.model.RuleOperator
 import com.lab.vibrationanalyzer.domain.model.SmartRule
+import com.lab.vibrationanalyzer.presentation.hub.components.symbol
 
 /**
  * ЛР7. Перевірка того, що ввів користувач у формі правила.

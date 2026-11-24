@@ -1,10 +1,9 @@
 package com.lab.vibrationanalyzer.presentation.monitor
 
-import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
-
 import com.lab.vibrationanalyzer.domain.engine.DemoPattern
-import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
+import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import com.lab.vibrationanalyzer.domain.model.SyncStatus
+import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
 
 // State — усе, що видно на екрані «Монітор». Тільки val, значення за замовчуванням.
 data class MonitorState(

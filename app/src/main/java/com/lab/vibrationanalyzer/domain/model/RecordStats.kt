@@ -1,11 +1,5 @@
 package com.lab.vibrationanalyzer.domain.model
 
-import com.lab.vibrationanalyzer.domain.model.SensorRecord
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import kotlinx.coroutines.flow.Flow
 
 /**
  * Результат агрегатного запиту [SensorRecordDao.observeStats].

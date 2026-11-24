@@ -1,25 +1,20 @@
 package com.lab.vibrationanalyzer.presentation.ai
 
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
-
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.lab.vibrationanalyzer.core.error.ErrorMapper
-import com.lab.vibrationanalyzer.domain.device.VibrationClassifierFactory
-
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.lab.vibrationanalyzer.domain.device.IVibrationClassifier
+import com.lab.vibrationanalyzer.domain.device.VibrationClassifierFactory
 import com.lab.vibrationanalyzer.domain.engine.ai.AiPipeline
 import com.lab.vibrationanalyzer.domain.engine.ai.InsightSmoother
 import com.lab.vibrationanalyzer.domain.model.AiInsight
-import com.lab.vibrationanalyzer.domain.model.ModelSpec
 import com.lab.vibrationanalyzer.domain.model.VibrationClass
-
-import android.os.SystemClock
-import com.lab.vibrationanalyzer.core.logging.AppLog
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.lab.vibrationanalyzer.domain.model.VibrationReading
 import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

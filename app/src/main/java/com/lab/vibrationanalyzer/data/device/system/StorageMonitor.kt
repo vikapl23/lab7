@@ -1,10 +1,9 @@
 package com.lab.vibrationanalyzer.data.device.system
 
-import com.lab.vibrationanalyzer.domain.device.IStorageMonitor
-
 import android.content.Context
 import android.os.StatFs
 import com.lab.vibrationanalyzer.data.local.db.AppDatabase
+import com.lab.vibrationanalyzer.domain.device.IStorageMonitor
 
 /** ЛР7. Реалізація на StatFs (Android API): вільне місце в /data/data/<пакет>/databases. */
 class StorageMonitor(private val context: Context) : IStorageMonitor {

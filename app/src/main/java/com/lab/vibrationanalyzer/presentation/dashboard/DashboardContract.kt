@@ -1,17 +1,16 @@
 package com.lab.vibrationanalyzer.presentation.dashboard
 
-import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
-
-import com.lab.vibrationanalyzer.domain.model.VibrationClass
-import com.lab.vibrationanalyzer.domain.model.VibrationState
 import com.lab.vibrationanalyzer.domain.device.ble.BleConnectionState
 import com.lab.vibrationanalyzer.domain.device.ble.HubStatus
+import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import com.lab.vibrationanalyzer.domain.model.OutboxState
-import com.lab.vibrationanalyzer.domain.model.StorageHealth
-import com.lab.vibrationanalyzer.domain.model.SyncStatus
 import com.lab.vibrationanalyzer.domain.model.StateEvent
+import com.lab.vibrationanalyzer.domain.model.StorageHealth
 import com.lab.vibrationanalyzer.domain.model.StorageInfo
+import com.lab.vibrationanalyzer.domain.model.SyncStatus
 import com.lab.vibrationanalyzer.domain.model.SystemStatus
+import com.lab.vibrationanalyzer.domain.model.VibrationClass
+import com.lab.vibrationanalyzer.domain.model.VibrationState
 
 // ЛР7. State головного екрана Dashboard — усе, що видно на ньому. Тільки val.
 data class DashboardState(

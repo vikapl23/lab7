@@ -1,32 +1,30 @@
 package com.lab.vibrationanalyzer.domain.system
 
-import com.lab.vibrationanalyzer.presentation.hub.components.symbol
-
-import com.lab.vibrationanalyzer.domain.model.OrchestratorState
-
-import com.lab.vibrationanalyzer.domain.engine.SystemStateTracker
-import com.lab.vibrationanalyzer.domain.engine.TrackerInput
-import com.lab.vibrationanalyzer.domain.model.EventType
-import com.lab.vibrationanalyzer.domain.model.SystemStatus
-import com.lab.vibrationanalyzer.domain.settings.SystemSettings
-
-import com.lab.vibrationanalyzer.domain.model.AiInsight
-import com.lab.vibrationanalyzer.domain.model.VibrationClass
 import com.lab.vibrationanalyzer.domain.device.ble.BleConnectionState
 import com.lab.vibrationanalyzer.domain.device.ble.BleDevice
 import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
+import com.lab.vibrationanalyzer.domain.engine.SmartRuleEngine
+import com.lab.vibrationanalyzer.domain.engine.SystemStateTracker
+import com.lab.vibrationanalyzer.domain.engine.TrackerInput
+import com.lab.vibrationanalyzer.domain.model.AiInsight
+import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
-import com.lab.vibrationanalyzer.domain.repository.EventLog
-import com.lab.vibrationanalyzer.domain.model.VibrationReading
-import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
-import com.lab.vibrationanalyzer.domain.model.StateEvent
+import com.lab.vibrationanalyzer.domain.model.EventType
+import com.lab.vibrationanalyzer.domain.model.OrchestratorState
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleFiring
 import com.lab.vibrationanalyzer.domain.model.RuleSample
 import com.lab.vibrationanalyzer.domain.model.SmartRule
-import com.lab.vibrationanalyzer.domain.engine.SmartRuleEngine
-import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
+import com.lab.vibrationanalyzer.domain.model.StateEvent
+import com.lab.vibrationanalyzer.domain.model.SystemStatus
+import com.lab.vibrationanalyzer.domain.model.VibrationClass
+import com.lab.vibrationanalyzer.domain.model.VibrationReading
+import com.lab.vibrationanalyzer.domain.repository.EventLog
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.settings.SystemSettings
+import com.lab.vibrationanalyzer.presentation.hub.components.symbol
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
@@ -45,11 +43,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
 
 /**
  * ЛР7. Оркестратор — «диригент» наскрізного сценарію. Живе весь час роботи процесу
- * (створюється в AppContainer, scope = applicationScope), тому не залежить від того,
+ * (Hilt @Singleton, scope = @ApplicationScope), тому не залежить від того,
  * яка вкладка відкрита, і не перестворюється при повороті екрана.
  *
  * Наскрізний ланцюжок (вимога ЛР7):

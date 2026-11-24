@@ -1,18 +1,17 @@
 package com.lab.vibrationanalyzer.data.local.db
 
-import com.lab.vibrationanalyzer.data.local.dao.SensorRecordDao
-import com.lab.vibrationanalyzer.data.local.dao.SmartRuleDao
-import com.lab.vibrationanalyzer.data.local.dao.StateEventDao
-import com.lab.vibrationanalyzer.data.local.entity.SensorRecordEntity
-import com.lab.vibrationanalyzer.data.local.entity.SmartRuleEntity
-import com.lab.vibrationanalyzer.data.local.entity.StateEventEntity
-
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.lab.vibrationanalyzer.data.local.dao.SensorRecordDao
+import com.lab.vibrationanalyzer.data.local.dao.SmartRuleDao
+import com.lab.vibrationanalyzer.data.local.dao.StateEventDao
+import com.lab.vibrationanalyzer.data.local.entity.SensorRecordEntity
+import com.lab.vibrationanalyzer.data.local.entity.SmartRuleEntity
+import com.lab.vibrationanalyzer.data.local.entity.StateEventEntity
 
 /**
  * ЛР5. Database — точка входу в локальну БД `smart_vibration.db`.

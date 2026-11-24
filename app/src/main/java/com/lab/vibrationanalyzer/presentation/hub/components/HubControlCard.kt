@@ -1,8 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.hub.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,8 +29,10 @@ import com.lab.vibrationanalyzer.presentation.common.components.SwitchRow
 import com.lab.vibrationanalyzer.presentation.hub.HubAction
 import com.lab.vibrationanalyzer.presentation.hub.HubState
 import com.lab.vibrationanalyzer.presentation.hub.preview.HubPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Керування хабом: реле, PING, телеметрія, перешкоди, довільна команда. */
 @Composable

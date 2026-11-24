@@ -1,7 +1,6 @@
 package com.lab.vibrationanalyzer.domain.engine
 
 import com.lab.vibrationanalyzer.domain.model.VibrationState
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

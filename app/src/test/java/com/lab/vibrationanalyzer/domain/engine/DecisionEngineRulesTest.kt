@@ -3,7 +3,6 @@ package com.lab.vibrationanalyzer.domain.engine
 import com.lab.vibrationanalyzer.domain.model.CommandSource
 import com.lab.vibrationanalyzer.domain.model.DecisionInput
 import com.lab.vibrationanalyzer.domain.model.ManualMode
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

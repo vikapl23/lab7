@@ -42,7 +42,8 @@ object ThresholdInputParser {
                 )
             }
         } else if (!DECIMAL.matches(text)) {
-            val decimals = text.substringAfter('.', "").substringAfter(',', "")
+            val separator = text.indexOfFirst { it == '.' || it == ',' }
+            val decimals = if (separator >= 0) text.substring(separator + 1) else ""
             return ParsedInput.Error(
                 if (decimals.length > 2) "Не більше 2 знаків після коми" else "Некоректне число"
             )

@@ -1,12 +1,11 @@
 package com.lab.vibrationanalyzer.presentation.control
 
 import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
-
+import com.lab.vibrationanalyzer.domain.model.ChannelMode
 import com.lab.vibrationanalyzer.domain.model.Decision
 import com.lab.vibrationanalyzer.domain.model.ManualMode
-import com.lab.vibrationanalyzer.domain.model.VibrationState
-import com.lab.vibrationanalyzer.domain.model.ChannelMode
 import com.lab.vibrationanalyzer.domain.model.RemoteControlState
+import com.lab.vibrationanalyzer.domain.model.VibrationState
 
 // State — усе, що видно на екрані «Керування» (ЛР4). Тільки val, значення за замовчуванням.
 data class ControlState(

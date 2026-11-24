@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.control.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +21,7 @@ import com.lab.vibrationanalyzer.presentation.control.ControlState
 import com.lab.vibrationanalyzer.presentation.control.preview.ControlPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Деталі каналу Cloud-to-Device: режим, гілка control у Firebase, лічильники. */
 @Composable

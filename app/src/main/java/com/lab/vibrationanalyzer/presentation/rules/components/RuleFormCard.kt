@@ -1,9 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.rules.components
 
-import com.lab.vibrationanalyzer.presentation.hub.components.symbol
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -30,10 +26,13 @@ import com.lab.vibrationanalyzer.domain.model.RuleOperator
 import com.lab.vibrationanalyzer.presentation.common.components.ChoiceChips
 import com.lab.vibrationanalyzer.presentation.common.components.EmptyHint
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.hub.components.symbol
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.rules.RulesAction
 import com.lab.vibrationanalyzer.presentation.rules.RulesState
 import com.lab.vibrationanalyzer.presentation.rules.preview.RulesPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Форма «нове правило / редагування»: ЯКЩО показник ? поріг (≥ N мс) → ТОДІ дія. */
 @OptIn(ExperimentalLayoutApi::class)

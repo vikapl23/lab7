@@ -1,12 +1,10 @@
 package com.lab.vibrationanalyzer.domain.engine
 
 import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
-
 import com.lab.vibrationanalyzer.domain.model.CommandSource
 import com.lab.vibrationanalyzer.domain.model.Decision
 import com.lab.vibrationanalyzer.domain.model.DecisionInput
 import com.lab.vibrationanalyzer.domain.model.ManualMode
-
 import com.lab.vibrationanalyzer.domain.model.VibrationState
 
 /**

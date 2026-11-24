@@ -1,21 +1,19 @@
 package com.lab.vibrationanalyzer.data.device.ml
 
-import kotlinx.coroutines.flow.map
-
+import android.content.Context
 import com.lab.vibrationanalyzer.domain.device.IVibrationClassifier
 import com.lab.vibrationanalyzer.domain.model.ModelSpec
 import com.lab.vibrationanalyzer.domain.model.VibrationClass
-
-import android.content.Context
-import org.tensorflow.lite.DataType
-import org.tensorflow.lite.Interpreter
-import org.tensorflow.lite.support.common.FileUtil
-import org.tensorflow.lite.support.tensorbuffer.TensorBuffer
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
+import kotlinx.coroutines.flow.map
+import org.tensorflow.lite.DataType
+import org.tensorflow.lite.Interpreter
+import org.tensorflow.lite.support.common.FileUtil
+import org.tensorflow.lite.support.tensorbuffer.TensorBuffer
 
 /**
  * ЛР6. ML-Wrapper: завантажує модель TensorFlow Lite з assets у пам'ять і робить inference.

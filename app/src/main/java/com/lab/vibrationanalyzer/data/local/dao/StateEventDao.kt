@@ -1,11 +1,10 @@
 package com.lab.vibrationanalyzer.data.local.dao
 
-import com.lab.vibrationanalyzer.data.local.entity.StateEventEntity
-
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.lab.vibrationanalyzer.data.local.entity.StateEventEntity
 import kotlinx.coroutines.flow.Flow
 
 /**

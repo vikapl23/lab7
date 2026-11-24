@@ -1,17 +1,10 @@
 package com.lab.vibrationanalyzer.data.local.mapper
 
-import com.lab.vibrationanalyzer.data.local.dao.SmartRuleDao
 import com.lab.vibrationanalyzer.data.local.entity.SmartRuleEntity
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleMetric
 import com.lab.vibrationanalyzer.domain.model.RuleOperator
 import com.lab.vibrationanalyzer.domain.model.SmartRule
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 
 fun SmartRule.toEntity() = SmartRuleEntity(
     id = id,

@@ -1,12 +1,11 @@
 package com.lab.vibrationanalyzer.domain.engine
 
+import kotlin.math.abs
+import kotlin.math.sqrt
 import kotlinx.coroutines.flow.map
-
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
-import kotlin.math.sqrt
 
 /** ЛР6. Демонстраційні патерни для моделі. */
 class PatternSimulatorTest {

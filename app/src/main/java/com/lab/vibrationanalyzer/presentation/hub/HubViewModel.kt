@@ -1,23 +1,20 @@
 package com.lab.vibrationanalyzer.presentation.hub
 
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
-
-import com.lab.vibrationanalyzer.core.error.ErrorHandler
-import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.lab.vibrationanalyzer.domain.device.ble.BleConnectionState
 import com.lab.vibrationanalyzer.domain.device.ble.BleDevice
 import com.lab.vibrationanalyzer.domain.device.ble.BleLogEntry
 import com.lab.vibrationanalyzer.domain.device.ble.BleLogKind
-import com.lab.vibrationanalyzer.core.logging.AppLog
+import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
 import com.lab.vibrationanalyzer.domain.device.ble.IBleScanner
-import com.lab.vibrationanalyzer.data.device.ble.MockBleConnector
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
 import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.settings.SystemSettings
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -36,7 +33,7 @@ import kotlinx.coroutines.launch
  * Щоб перейти з емуляції на реальний пристрій, достатньо
  * підставити інші реалізації цих інтерфейсів — екран і State не змінюються.
  *
- * ЛР7: з'єднання [connector] тепер СПІЛЬНЕ (живе в AppContainer у applicationScope):
+ * ЛР7: з'єднання [connector] тепер СПІЛЬНЕ (Hilt @Singleton у applicationScope):
  * ним користуються і цей екран, і оркестратор, який у критичному стані сам шле
  * RELAY:OFF / ALARM:ON. Тому при закритті екрана з'єднання НЕ розриваємо.
  * Автозахист перенесено в SmartSystemOrchestrator, тут лише перемикач у [settings].

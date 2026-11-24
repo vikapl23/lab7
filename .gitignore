@@ -8,3 +8,8 @@
 /captures
 .externalNativeBuild
 .cxx
+# ЛР7: підпис release — ключ і паролі НЕ комітимо
+keystore.properties
+*.jks
+*.keystore
+/keystore/

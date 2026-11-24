@@ -11,6 +11,7 @@ import com.lab.vibrationanalyzer.domain.usecase.thresholds.SaveThresholdsUseCase
 import com.lab.vibrationanalyzer.domain.usecase.thresholds.ThresholdInputParser
 import com.lab.vibrationanalyzer.domain.usecase.thresholds.ValidateThresholdsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * ЛР7. «Мозок» екрана «Налаштування».

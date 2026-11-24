@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.monitor.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Report
@@ -16,6 +14,7 @@ import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
 import com.lab.vibrationanalyzer.domain.model.VibrationState
 import com.lab.vibrationanalyzer.presentation.common.components.HeroStatusCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.monitor.preview.MonitorPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 import com.lab.vibrationanalyzer.presentation.theme.color

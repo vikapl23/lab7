@@ -1,7 +1,6 @@
 package com.lab.vibrationanalyzer.domain.model
 
 import com.lab.vibrationanalyzer.domain.model.VibrationState
-import kotlin.math.sqrt
 
 /** Результат аналізу одного відліку акселерометра. */
 data class VibrationSnapshot(

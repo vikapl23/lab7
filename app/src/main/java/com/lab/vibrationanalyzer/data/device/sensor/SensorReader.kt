@@ -1,14 +1,13 @@
 package com.lab.vibrationanalyzer.data.device.sensor
 
-import com.lab.vibrationanalyzer.domain.device.AccelSample
-import com.lab.vibrationanalyzer.domain.device.ISensorReader
-
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import com.lab.vibrationanalyzer.core.logging.AppLog
+import com.lab.vibrationanalyzer.domain.device.AccelSample
+import com.lab.vibrationanalyzer.domain.device.ISensorReader
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow

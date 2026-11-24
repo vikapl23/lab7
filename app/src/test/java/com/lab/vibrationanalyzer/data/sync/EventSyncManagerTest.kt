@@ -1,17 +1,16 @@
 package com.lab.vibrationanalyzer.data.sync
 
-import kotlinx.coroutines.flow.map
-
-import com.lab.vibrationanalyzer.data.repository.FakeStateEventDao
-import com.lab.vibrationanalyzer.domain.repository.StateEventRepository
-
-import com.lab.vibrationanalyzer.domain.device.INetworkMonitor
-import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
 import com.lab.vibrationanalyzer.data.remote.source.EventReport
 import com.lab.vibrationanalyzer.data.remote.source.IEventUploader
+import com.lab.vibrationanalyzer.data.repository.FakeStateEventDao
+import com.lab.vibrationanalyzer.data.repository.StateEventRepositoryImpl
+import com.lab.vibrationanalyzer.domain.device.INetworkMonitor
+import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
 import com.lab.vibrationanalyzer.domain.model.StateEvent
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -20,7 +19,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 /** ЛР7. Сценарій «Втрата зв'язку»: дані накопичуються в БД і відправляються після відновлення мережі. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -50,7 +48,7 @@ class EventSyncManagerTest {
     fun offlineEventsAccumulateAndAreSentInOrderWhenNetworkReturns() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val dao = FakeStateEventDao()
-        val repo = StateEventRepository(dao, dispatcher)
+        val repo = StateEventRepositoryImpl(dao, dispatcher)
         val network = FakeNetwork(online = false)
         val uploader = FakeUploader()
         val sync = EventSyncManager(repo, uploader, network, "vibro-15", backgroundScope, clock = { 0L }, batchSize = 20)
@@ -75,7 +73,7 @@ class EventSyncManagerTest {
     fun largeBacklogIsSentInBatches() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val dao = FakeStateEventDao()
-        val repo = StateEventRepository(dao, dispatcher)
+        val repo = StateEventRepositoryImpl(dao, dispatcher)
         val network = FakeNetwork(online = false)
         val uploader = FakeUploader()
         val sync = EventSyncManager(repo, uploader, network, "vibro-15", backgroundScope, batchSize = 20)
@@ -90,7 +88,7 @@ class EventSyncManagerTest {
     fun serverErrorKeepsEventsAndRetriesWithBackoff() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val dao = FakeStateEventDao()
-        val repo = StateEventRepository(dao, dispatcher)
+        val repo = StateEventRepositoryImpl(dao, dispatcher)
         val uploader = FakeUploader().apply { failuresLeft = 2 }
         val sync = EventSyncManager(
             repo, uploader, FakeNetwork(true), "vibro-15", backgroundScope,
@@ -114,7 +112,7 @@ class EventSyncManagerTest {
     @Test
     fun goingOfflineDuringBackoffStopsRetrying() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
-        val repo = StateEventRepository(FakeStateEventDao(), dispatcher)
+        val repo = StateEventRepositoryImpl(FakeStateEventDao(), dispatcher)
         val network = FakeNetwork(true)
         val uploader = FakeUploader().apply { failuresLeft = 100 }
         val sync = EventSyncManager(repo, uploader, network, "vibro-15", backgroundScope, retryDelaysMs = listOf(1_000))

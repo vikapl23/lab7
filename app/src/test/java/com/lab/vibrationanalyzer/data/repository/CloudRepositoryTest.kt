@@ -1,24 +1,20 @@
 package com.lab.vibrationanalyzer.data.repository
 
-import kotlinx.coroutines.flow.map
-
-import com.lab.vibrationanalyzer.domain.repository.CloudRepository
-
+import com.lab.vibrationanalyzer.data.remote.source.ICloudUploader
+import com.lab.vibrationanalyzer.domain.device.INetworkMonitor
 import com.lab.vibrationanalyzer.domain.engine.SyncPolicy
 import com.lab.vibrationanalyzer.domain.model.OfferResult
 import com.lab.vibrationanalyzer.domain.model.SensorData
 import com.lab.vibrationanalyzer.domain.model.SyncStatus
-
-import com.lab.vibrationanalyzer.domain.device.INetworkMonitor
-import com.lab.vibrationanalyzer.data.remote.source.ICloudUploader
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 /**
  * ЛР3. Репозиторій хмари без Android і без інтернету:
@@ -46,7 +42,7 @@ class CloudRepositoryTest {
     private var now = 0L
     private val network = FakeNetwork()
     private val uploader = FakeUploader()
-    private val repo = CloudRepository(uploader, network, SyncPolicy(intervalMs = 5_000), clock = { now })
+    private val repo = CloudRepositoryImpl(uploader, network, SyncPolicy(intervalMs = 5_000), clock = { now })
 
     private fun reading(value: Float, t: Long = now) =
         SensorData("vibro-15", t, SensorData.TYPE_ACCELEROMETER, value, 0f, 9.8f, 0f, "NORMAL", 0f)
@@ -124,7 +120,7 @@ class CloudRepositoryTest {
 
     @Test
     fun queueIsLimited() = runTest {
-        val small = CloudRepository(uploader, network, SyncPolicy(intervalMs = 1), clock = { now }, maxPending = 3)
+        val small = CloudRepositoryImpl(uploader, network, SyncPolicy(intervalMs = 1), clock = { now }, maxPending = 3)
         network.isOnline.value = false
         for (i in 1..5) {
             now = i * 10L

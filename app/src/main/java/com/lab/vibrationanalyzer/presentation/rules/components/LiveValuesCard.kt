@@ -1,12 +1,11 @@
 package com.lab.vibrationanalyzer.presentation.rules.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -14,10 +13,10 @@ import androidx.compose.ui.unit.dp
 import com.lab.vibrationanalyzer.domain.model.RuleMetric
 import com.lab.vibrationanalyzer.presentation.common.components.Pill
 import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.rules.RulesState
 import com.lab.vibrationanalyzer.presentation.rules.preview.RulesPreviewData
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
-import androidx.compose.material3.MaterialTheme
 import java.util.Locale
 
 /** Поточні значення показників — підказка, який поріг обрати. */

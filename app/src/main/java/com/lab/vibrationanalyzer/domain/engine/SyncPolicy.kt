@@ -1,7 +1,6 @@
 package com.lab.vibrationanalyzer.domain.engine
 
 import com.lab.vibrationanalyzer.domain.model.SensorData
-
 import kotlin.math.abs
 import kotlin.math.max
 

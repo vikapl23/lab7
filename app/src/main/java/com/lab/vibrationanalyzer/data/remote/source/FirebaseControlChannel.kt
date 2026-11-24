@@ -1,14 +1,15 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
-import com.lab.vibrationanalyzer.domain.model.ChannelMode
-
+import com.google.gson.Gson
+import com.lab.vibrationanalyzer.BuildConfig
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.lab.vibrationanalyzer.data.remote.CloudConfig
 import com.lab.vibrationanalyzer.data.remote.api.ControlApi
-
-import com.lab.vibrationanalyzer.core.logging.AppLog
-import com.google.gson.Gson
 import com.lab.vibrationanalyzer.domain.model.ActuatorReport
+import com.lab.vibrationanalyzer.domain.model.ChannelMode
 import com.lab.vibrationanalyzer.domain.model.ControlCommand
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -27,8 +28,6 @@ import okhttp3.sse.EventSourceListener
 import okhttp3.sse.EventSources
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 /**
  * ЛР4. Канал керування через Firebase Realtime Database (REST API, без google-services.json —
@@ -58,7 +57,7 @@ class FirebaseControlChannel(
         .readTimeout(10, TimeUnit.SECONDS)
         .addInterceptor(
             HttpLoggingInterceptor { AppLog.d(TAG_HTTP, it.replace(AUTH_REGEX, "auth=***")) }
-                .apply { level = HttpLoggingInterceptor.Level.BODY }
+                .apply { level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE }
         )
         .build()
 

@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.control.components
 
-import com.lab.vibrationanalyzer.presentation.main.components.icon
-
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.material.icons.outlined.Vibration
@@ -15,6 +13,7 @@ import com.lab.vibrationanalyzer.presentation.common.components.SectionCard
 import com.lab.vibrationanalyzer.presentation.control.ControlAction
 import com.lab.vibrationanalyzer.presentation.control.ControlState
 import com.lab.vibrationanalyzer.presentation.control.preview.ControlPreviewData
+import com.lab.vibrationanalyzer.presentation.main.components.icon
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 

@@ -1,12 +1,10 @@
 package com.lab.vibrationanalyzer.domain.engine
 
-import kotlinx.coroutines.flow.update
-
 import com.lab.vibrationanalyzer.domain.model.EventType
 import com.lab.vibrationanalyzer.domain.model.SystemStatus
-
 import com.lab.vibrationanalyzer.domain.model.VibrationClass
 import com.lab.vibrationanalyzer.domain.model.VibrationState
+import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

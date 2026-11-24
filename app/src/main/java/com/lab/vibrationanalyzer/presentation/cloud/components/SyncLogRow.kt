@@ -1,7 +1,5 @@
 package com.lab.vibrationanalyzer.presentation.cloud.components
 
-import com.lab.vibrationanalyzer.presentation.theme.color
-
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,6 +12,7 @@ import com.lab.vibrationanalyzer.presentation.common.format.formatTime
 import com.lab.vibrationanalyzer.presentation.theme.AppTextStyles
 import com.lab.vibrationanalyzer.presentation.theme.StatusColors
 import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.theme.color
 
 /** Один запис журналу відправок: ✓ / ⏳ / ✗, час, причина, значення. */
 @Composable
