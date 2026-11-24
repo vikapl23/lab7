@@ -22,26 +22,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.lab.vibrationanalyzer.ai.AiViewModel
-import com.lab.vibrationanalyzer.analytics.AnalyticsScreen
-import com.lab.vibrationanalyzer.analytics.SensorViewModel
-import com.lab.vibrationanalyzer.cloud.CloudEvent
-import com.lab.vibrationanalyzer.cloud.CloudScreen
-import com.lab.vibrationanalyzer.cloud.CloudViewModel
-import com.lab.vibrationanalyzer.control.ControlEvent
-import com.lab.vibrationanalyzer.control.ControlScreen
-import com.lab.vibrationanalyzer.control.ControlViewModel
-import com.lab.vibrationanalyzer.dashboard.DashboardScreen
-import com.lab.vibrationanalyzer.dashboard.DashboardViewModel
-import com.lab.vibrationanalyzer.hub.HubScreen
-import com.lab.vibrationanalyzer.hub.HubViewModel
-import com.lab.vibrationanalyzer.monitor.MonitorAction
-import com.lab.vibrationanalyzer.monitor.MonitorScreen
-import com.lab.vibrationanalyzer.monitor.MonitorViewModel
-import com.lab.vibrationanalyzer.rules.RulesScreen
-import com.lab.vibrationanalyzer.rules.RulesViewModel
-import com.lab.vibrationanalyzer.system.SmartSystemOrchestrator
-import com.lab.vibrationanalyzer.ui.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.ai.AiViewModel
+import com.lab.vibrationanalyzer.presentation.analytics.AnalyticsScreen
+import com.lab.vibrationanalyzer.presentation.analytics.SensorViewModel
+import com.lab.vibrationanalyzer.presentation.cloud.CloudEvent
+import com.lab.vibrationanalyzer.presentation.cloud.CloudScreen
+import com.lab.vibrationanalyzer.presentation.cloud.CloudViewModel
+import com.lab.vibrationanalyzer.presentation.control.ControlEvent
+import com.lab.vibrationanalyzer.presentation.control.ControlScreen
+import com.lab.vibrationanalyzer.presentation.control.ControlViewModel
+import com.lab.vibrationanalyzer.presentation.dashboard.DashboardScreen
+import com.lab.vibrationanalyzer.presentation.dashboard.DashboardViewModel
+import com.lab.vibrationanalyzer.presentation.hub.HubScreen
+import com.lab.vibrationanalyzer.presentation.hub.HubViewModel
+import com.lab.vibrationanalyzer.presentation.monitor.MonitorAction
+import com.lab.vibrationanalyzer.presentation.monitor.MonitorScreen
+import com.lab.vibrationanalyzer.presentation.monitor.MonitorViewModel
+import com.lab.vibrationanalyzer.presentation.rules.RulesScreen
+import com.lab.vibrationanalyzer.presentation.rules.RulesViewModel
+import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
+import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
 
 /**
  * Показує екрани і перетворює події життєвого циклу на Action. Логіки тут немає.

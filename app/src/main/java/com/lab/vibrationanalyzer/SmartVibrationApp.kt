@@ -1,7 +1,7 @@
 package com.lab.vibrationanalyzer
 
 import android.app.Application
-import com.lab.vibrationanalyzer.di.AppContainer
+import com.lab.vibrationanalyzer.core.di.AppContainer
 
 /**
  * Клас Application живе весь час, поки живе процес додатка.
