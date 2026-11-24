@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val live: VibrationRepository,
-    private val events: StateEventRepository,
+    private val eventLog: StateEventRepository,
     private val cloudRepository: CloudRepository,
     private val sync: EventSyncRepository,
     private val orchestrator: SmartSystemOrchestrator,
@@ -61,7 +61,7 @@ class DashboardViewModel @Inject constructor(
     val state: StateFlow<DashboardState> = _state.asStateFlow()
 
     private val _events = Channel<DashboardEvent>(Channel.BUFFERED)
-    val uiEvents = _events.receiveAsFlow()
+    val events = _events.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -83,10 +83,10 @@ class DashboardViewModel @Inject constructor(
         }
         // Room сам перезапускає цей запит після кожного insert/update → список «живий»
         viewModelScope.launch {
-            events.observeLast(LAST_EVENTS).collect { list -> _state.update { it.copy(lastEvents = list) } }
+            eventLog.observeLast(LAST_EVENTS).collect { list -> _state.update { it.copy(lastEvents = list) } }
         }
         viewModelScope.launch {
-            events.observeCount().collect { n -> _state.update { it.copy(totalEvents = n) } }
+            eventLog.observeCount().collect { n -> _state.update { it.copy(totalEvents = n) } }
         }
         viewModelScope.launch {
             cloudRepository.state.collect { c -> _state.update { it.copy(cloudStatus = c.status, cloudOk = c.indicatorOk) } }
@@ -115,7 +115,7 @@ class DashboardViewModel @Inject constructor(
                 }
             }
         }
-        viewModelScope.launch { events.storage.collect { s -> _state.update { it.copy(storage = s) } } }
+        viewModelScope.launch { eventLog.storage.collect { s -> _state.update { it.copy(storage = s) } } }
         viewModelScope.launch { storageWatchdog.state.collect { s -> _state.update { it.copy(storageInfo = s) } } }
         viewModelScope.launch { observeThresholds().collect { t -> _state.update { it.copy(thresholds = t) } } }
         viewModelScope.launch { settings.noiseFilter.collect { f -> _state.update { it.copy(noiseFilter = f) } } }

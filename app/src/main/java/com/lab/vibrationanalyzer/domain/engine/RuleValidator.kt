@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.domain.engine
 
+import com.lab.vibrationanalyzer.presentation.hub.components.symbol
+
 import com.lab.vibrationanalyzer.core.error.ValidationException
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleMetric

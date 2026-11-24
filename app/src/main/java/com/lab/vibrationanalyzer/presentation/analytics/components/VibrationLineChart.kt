@@ -1,8 +1,12 @@
 package com.lab.vibrationanalyzer.presentation.analytics.components
 
-import kotlinx.coroutines.flow.map
+import com.lab.vibrationanalyzer.presentation.theme.color
 
-import com.lab.vibrationanalyzer.presentation.ai.components.color
+
+import com.lab.vibrationanalyzer.presentation.theme.StatusColors
+import com.lab.vibrationanalyzer.presentation.theme.VibrationAnalyzerTheme
+import com.lab.vibrationanalyzer.presentation.analytics.preview.AnalyticsPreviewData
+import androidx.compose.ui.tooling.preview.Preview
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lab.vibrationanalyzer.domain.model.ChartPoint
@@ -45,8 +48,8 @@ import java.util.Locale
 /** Під цим ключем передаємо в модель графіка час кожної точки (для підписів осі X). */
 private val TimestampsKey = ExtraStore.Key<List<Long>>()
 
-private val LineColor = Color(0xFF1565C0)
-private val ThresholdColor = Color(0xFFC62828)
+private val LineColor = StatusColors.Info
+private val ThresholdColor = StatusColors.Critical
 
 /**
  * ЛР5. Лінійний графік (LineChart) на бібліотеці Vico.
@@ -142,6 +145,17 @@ fun VibrationLineChart(
             // Усі точки одразу на екрані: без прокрутки і масштабування
             scrollState = rememberVicoScrollState(scrollEnabled = false),
             zoomState = rememberVicoZoomState(zoomEnabled = false, initialZoom = Zoom.Content)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun VibrationLineChartPreview() {
+    VibrationAnalyzerTheme {
+        VibrationLineChart(
+            points = AnalyticsPreviewData.points,
+            threshold = 1.5f
         )
     }
 }

@@ -15,6 +15,7 @@ import com.lab.vibrationanalyzer.domain.repository.ThresholdsRepository
 import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.settings.SystemSettings
 import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
+import com.lab.vibrationanalyzer.domain.system.SystemMessageSource
 import com.lab.vibrationanalyzer.domain.system.StorageWatchdog
 import dagger.Lazy
 import dagger.Module
@@ -98,4 +99,8 @@ object SystemModule {
         cleanup = { events.cleanup() },
         logcat = { AppLog.w("STORAGE", it) }
     )
+
+    /** Повідомлення для Snackbar головного екрана (MainViewModel) — ті самі, що шле оркестратор. */
+    @Provides
+    fun provideSystemMessages(orchestrator: SmartSystemOrchestrator): SystemMessageSource = orchestrator
 }

@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.domain.system
 
+import com.lab.vibrationanalyzer.presentation.hub.components.symbol
+
 import com.lab.vibrationanalyzer.domain.model.OrchestratorState
 
 import com.lab.vibrationanalyzer.domain.engine.SystemStateTracker
@@ -77,13 +79,13 @@ class SmartSystemOrchestrator(
     private val logcat: (String) -> Unit = {},
     /** ЛР7: пороги користувача (поле «Підтвердження стану» → debounce трекера). */
     private val thresholds: StateFlow<AlarmThresholds> = MutableStateFlow(AlarmThresholds.DEFAULT)
-) {
+) : SystemMessageSource {
     private val _state = MutableStateFlow(OrchestratorState())
     val state: StateFlow<OrchestratorState> = _state.asStateFlow()
 
     /** Короткі повідомлення для Snackbar («Правило … спрацювало», «Критичний стан»). */
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 16)
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    override val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     /**
      * Черга подій на запис у БД. Один споживач → події пишуться строго в порядку виникнення.
