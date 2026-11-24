@@ -37,13 +37,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lab.vibrationanalyzer.presentation.ai.components.color
-import com.lab.vibrationanalyzer.domain.engine.ManualMode
+import com.lab.vibrationanalyzer.domain.model.ManualMode
 import com.lab.vibrationanalyzer.presentation.control.ControlAction
 import com.lab.vibrationanalyzer.presentation.control.ControlState
 import com.lab.vibrationanalyzer.presentation.control.ControlViewModel
 import com.lab.vibrationanalyzer.domain.device.ble.BleConnectionState
-import com.lab.vibrationanalyzer.data.repository.StorageMode
-import com.lab.vibrationanalyzer.data.local.entity.StateEvent
+import com.lab.vibrationanalyzer.domain.model.StorageMode
+import com.lab.vibrationanalyzer.domain.model.StateEvent
 import com.lab.vibrationanalyzer.domain.model.EventType
 import com.lab.vibrationanalyzer.domain.model.SystemStatus
 import com.lab.vibrationanalyzer.presentation.common.components.cloudColor

@@ -1,17 +1,28 @@
 package com.lab.vibrationanalyzer.presentation.dashboard
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
+
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.domain.repository.EventSyncRepository
+import com.lab.vibrationanalyzer.domain.system.StorageWatchdog
+import com.lab.vibrationanalyzer.domain.usecase.thresholds.ObserveThresholdsUseCase
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
-import com.lab.vibrationanalyzer.data.repository.CloudRepository
+import com.lab.vibrationanalyzer.domain.repository.CloudRepository
 import com.lab.vibrationanalyzer.data.sync.EventSyncManager
-import com.lab.vibrationanalyzer.data.repository.StateEventRepository
-import com.lab.vibrationanalyzer.data.repository.StorageHealth
-import com.lab.vibrationanalyzer.data.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.repository.StateEventRepository
+import com.lab.vibrationanalyzer.domain.model.StorageHealth
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.model.EventType
 import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
-import com.lab.vibrationanalyzer.domain.system.StorageInfo
+import com.lab.vibrationanalyzer.domain.model.StorageInfo
 import com.lab.vibrationanalyzer.domain.settings.SystemSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,20 +43,25 @@ import kotlinx.coroutines.launch
  * Кнопки швидкого керування BLE-хабом ідуть через оркестратор (щоб потрапити в журнал),
  * а кнопки вібрації/прожектора — через ControlViewModel (див. DashboardScreen).
  */
-class DashboardViewModel(
+@HiltViewModel
+class DashboardViewModel @Inject constructor(
     private val live: VibrationRepository,
     private val events: StateEventRepository,
     private val cloudRepository: CloudRepository,
-    private val sync: EventSyncManager,
+    private val sync: EventSyncRepository,
     private val orchestrator: SmartSystemOrchestrator,
     private val ble: IBleConnector,
     private val settings: SystemSettings,
-    private val storage: StateFlow<StorageHealth>,
-    private val storageInfo: StateFlow<StorageInfo>
+    private val storageWatchdog: StorageWatchdog,
+    private val observeThresholds: ObserveThresholdsUseCase,
+    private val errorHandler: ErrorHandler
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DashboardState())
     val state: StateFlow<DashboardState> = _state.asStateFlow()
+
+    private val _events = Channel<DashboardEvent>(Channel.BUFFERED)
+    val uiEvents = _events.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -99,8 +115,9 @@ class DashboardViewModel(
                 }
             }
         }
-        viewModelScope.launch { storage.collect { s -> _state.update { it.copy(storage = s) } } }
-        viewModelScope.launch { storageInfo.collect { s -> _state.update { it.copy(storageInfo = s) } } }
+        viewModelScope.launch { events.storage.collect { s -> _state.update { it.copy(storage = s) } } }
+        viewModelScope.launch { storageWatchdog.state.collect { s -> _state.update { it.copy(storageInfo = s) } } }
+        viewModelScope.launch { observeThresholds().collect { t -> _state.update { it.copy(thresholds = t) } } }
         viewModelScope.launch { settings.noiseFilter.collect { f -> _state.update { it.copy(noiseFilter = f) } } }
         viewModelScope.launch { settings.bleAutoProtect.collect { p -> _state.update { it.copy(bleAutoProtect = p) } } }
     }
@@ -115,7 +132,17 @@ class DashboardViewModel(
                 orchestrator.sendHubCommand(VibroHubProfile.CMD_ALARM_OFF, "оператор вимкнув сирену хаба")
             DashboardAction.ConnectHubClick -> viewModelScope.launch {
                 settings.setBleAutoConnect(true)
-                orchestrator.ensureHubConnected()
+                try {
+                    val ok = orchestrator.ensureHubConnected()
+                    _events.send(
+                        if (ok) DashboardEvent.ShowMessage("${VibroHubProfile.virtualDevice.name} підключено")
+                        else DashboardEvent.ShowError("Не вдалося підключитися до ${VibroHubProfile.virtualDevice.name}. Спробуйте ще раз")
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    _events.send(DashboardEvent.ShowError(errorHandler.handle(TAG, e, "підключення до хаба")))
+                }
             }
             DashboardAction.SyncNowClick -> sync.requestSync()
             is DashboardAction.NoiseFilterToggled -> {
@@ -128,5 +155,6 @@ class DashboardViewModel(
 
     private companion object {
         const val LAST_EVENTS = 5
+        const val TAG = "DASHBOARD"
     }
 }

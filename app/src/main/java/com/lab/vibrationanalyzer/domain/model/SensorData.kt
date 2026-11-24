@@ -33,6 +33,9 @@ data class SensorData(
     }
 }
 
+/** Округлення до 0.01: у консолі Firebase читається краще, ніж 0.41999998. */
+private fun Float.round2(): Float = Math.round(this * 100f) / 100f
+
 /** Перетворення відліку з репозиторію (ЛР2) на модель для хмари. */
 fun VibrationReading.toSensorData(deviceId: String) = SensorData(
     deviceId = deviceId,
@@ -45,6 +48,3 @@ fun VibrationReading.toSensorData(deviceId: String) = SensorData(
     state = state.name,
     wearPercent = wearPercent.round2()
 )
-
-/** Округлення до 0.01: у консолі Firebase читається краще, ніж 0.41999998. */
-private fun Float.round2(): Float = Math.round(this * 100f) / 100f

@@ -1,6 +1,6 @@
 package com.lab.vibrationanalyzer.data.local.dao
 
-import com.lab.vibrationanalyzer.data.local.entity.StateEvent
+import com.lab.vibrationanalyzer.data.local.entity.StateEventEntity
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -18,15 +18,15 @@ import kotlinx.coroutines.flow.Flow
 interface StateEventDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insert(event: StateEvent): Long
+    suspend fun insert(event: StateEventEntity): Long
 
     /** Останні [limit] подій, найновіші зверху (Dashboard: «Останні 5 записів із БД»). */
     @Query("SELECT * FROM state_events ORDER BY timestamp DESC, id DESC LIMIT :limit")
-    fun observeLast(limit: Int): Flow<List<StateEvent>>
+    fun observeLast(limit: Int): Flow<List<StateEventEntity>>
 
     /** Черга Outbox: найстаріші несинхронізовані події (порядок у хмарі = порядок подій). */
     @Query("SELECT * FROM state_events WHERE synced = 0 ORDER BY id ASC LIMIT :limit")
-    suspend fun getUnsynced(limit: Int): List<StateEvent>
+    suspend fun getUnsynced(limit: Int): List<StateEventEntity>
 
     /** Скільки подій чекає на відправку — «живий» лічильник для Dashboard. */
     @Query("SELECT COUNT(*) FROM state_events WHERE synced = 0")

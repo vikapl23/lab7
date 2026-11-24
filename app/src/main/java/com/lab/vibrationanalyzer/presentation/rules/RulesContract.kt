@@ -48,4 +48,5 @@ sealed interface RulesAction {
 
 sealed interface RulesEvent {
     data class ShowMessage(val text: String) : RulesEvent
+    data class ShowError(val text: String) : RulesEvent
 }

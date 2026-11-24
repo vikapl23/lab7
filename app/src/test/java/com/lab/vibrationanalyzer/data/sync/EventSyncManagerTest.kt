@@ -1,13 +1,15 @@
 package com.lab.vibrationanalyzer.data.sync
 
+import kotlinx.coroutines.flow.map
+
 import com.lab.vibrationanalyzer.data.repository.FakeStateEventDao
-import com.lab.vibrationanalyzer.data.repository.StateEventRepository
+import com.lab.vibrationanalyzer.domain.repository.StateEventRepository
 
 import com.lab.vibrationanalyzer.domain.device.INetworkMonitor
-import com.lab.vibrationanalyzer.data.remote.source.DeviceStatusReport
+import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
 import com.lab.vibrationanalyzer.data.remote.source.EventReport
 import com.lab.vibrationanalyzer.data.remote.source.IEventUploader
-import com.lab.vibrationanalyzer.data.local.entity.StateEvent
+import com.lab.vibrationanalyzer.domain.model.StateEvent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher

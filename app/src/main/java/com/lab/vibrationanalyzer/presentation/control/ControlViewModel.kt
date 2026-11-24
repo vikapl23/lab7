@@ -1,17 +1,25 @@
 package com.lab.vibrationanalyzer.presentation.control
 
-import android.util.Log
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
+import com.lab.vibrationanalyzer.domain.usecase.thresholds.ObserveThresholdsUseCase
+
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.lab.vibrationanalyzer.domain.engine.Decision
+import com.lab.vibrationanalyzer.domain.model.Decision
 import com.lab.vibrationanalyzer.domain.engine.DecisionEngine
-import com.lab.vibrationanalyzer.domain.engine.DecisionInput
+import com.lab.vibrationanalyzer.domain.model.DecisionInput
 import com.lab.vibrationanalyzer.domain.device.ISmartActuator
-import com.lab.vibrationanalyzer.data.remote.source.ChannelMode
+import com.lab.vibrationanalyzer.domain.model.ChannelMode
 import com.lab.vibrationanalyzer.domain.model.ActuatorReport
 import com.lab.vibrationanalyzer.domain.model.ControlCommand
-import com.lab.vibrationanalyzer.data.repository.ControlRepository
-import com.lab.vibrationanalyzer.data.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.repository.ControlRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,11 +42,15 @@ import kotlinx.coroutines.launch
  *   консоль Firebase → потік подій (SSE) або Polling → ControlRepository.state →
  *   ЦЯ ViewModel → DecisionEngine → SmartActuator → ControlRepository.report() → Firebase (actuators)
  */
-class ControlViewModel(
+@HiltViewModel
+class ControlViewModel @Inject constructor(
     private val vibrationRepository: VibrationRepository,
     private val controlRepository: ControlRepository,
-    // ЛР7: один актуатор на весь додаток (з AppContainer) — ним керує і Dashboard
-    private val actuator: ISmartActuator
+    // ЛР7: один актуатор на весь додаток (@Singleton у DeviceModule) — ним керує і Dashboard
+    private val actuator: ISmartActuator,
+    // ЛР7: критичний поріг, гістерезис і повтор сирени задає користувач на екрані «Налаштування»
+    private val observeThresholds: ObserveThresholdsUseCase,
+    private val errorHandler: ErrorHandler
 ) : ViewModel() {
 
     private val engine = DecisionEngine()
@@ -60,11 +72,20 @@ class ControlViewModel(
     val events = _events.receiveAsFlow()
 
     private var channelJob: Job? = null
-    private var localThreshold = engine.threshold
+    private var userThresholds = AlarmThresholds.DEFAULT
     private var lastDecision: Decision? = null
     private var lastTorchCommand: Boolean? = null
 
     init {
+        // 0. ЛР7: пороги користувача → DecisionEngine
+        viewModelScope.launch {
+            observeThresholds().collect { thresholds ->
+                userThresholds = thresholds
+                applyThreshold()
+                evaluate()
+            }
+        }
+
         // 1. Фактичний стан ліхтарика (TorchCallback) → State
         viewModelScope.launch {
             actuator.torchOn.collect { on -> _state.update { it.copy(torchOn = on) } }
@@ -108,7 +129,7 @@ class ControlViewModel(
                 val changed = anomaly != _state.value.aiAnomaly
                 _state.update { it.copy(aiAnomaly = anomaly, aiClass = insight?.headline) }
                 if (changed) {
-                    Log.d(TAG, "ШІ: аномалія=$anomaly (${insight?.headline ?: "ШІ вимкнено"})")
+                    AppLog.d(TAG, "ШІ: аномалія=$anomaly (${insight?.headline ?: "ШІ вимкнено"})")
                     evaluate()
                 }
             }
@@ -122,11 +143,6 @@ class ControlViewModel(
         when (action) {
             is ControlAction.AutoToggled -> {
                 _state.update { it.copy(autoEnabled = action.enabled) }
-                evaluate()
-            }
-            is ControlAction.ThresholdChanged -> {
-                localThreshold = action.value
-                applyThreshold()
                 evaluate()
             }
             is ControlAction.ManualTorchChanged -> {
@@ -157,7 +173,17 @@ class ControlViewModel(
         if (!controlRepository.isConfigured) return
         channelJob?.cancel()   // попередній канал (інший режим) закриваємо
         _state.update { it.copy(channelEnabled = true) }
-        channelJob = viewModelScope.launch { controlRepository.listen(mode) }
+        channelJob = viewModelScope.launch {
+            try {
+                controlRepository.listen(mode)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // listen() сам перепідключається; сюди потрапляє лише неочікувана помилка
+                _state.update { it.copy(channelEnabled = false) }
+                sendError(errorHandler.handle(TAG, e, "канал команд з хмари зупинився"))
+            }
+        }
     }
 
     private fun stopChannel() {
@@ -169,18 +195,20 @@ class ControlViewModel(
     private fun onCloudCommand(command: ControlCommand) {
         applyThreshold()
         evaluate()
-        Log.d(TAG, "команда з хмари застосована: $command")
+        AppLog.d(TAG, "команда з хмари застосована: $command")
     }
 
-    /** Поріг з хмари (control/threshold) має пріоритет над повзунком на екрані. */
+    /** Поріг з хмари (control/threshold) має пріоритет над порогом із «Налаштувань». */
     private fun applyThreshold() {
         val cloud = _state.value.remote.command.threshold?.takeIf { _state.value.channelEnabled }
-        engine.threshold = cloud ?: localThreshold
+        engine.applyThresholds(userThresholds, overrideThreshold = cloud)
         _state.update {
             it.copy(
                 threshold = engine.threshold,
                 releaseThreshold = engine.releaseThreshold,
-                thresholdFromCloud = cloud != null
+                thresholdFromCloud = cloud != null,
+                hysteresisPercent = userThresholds.hysteresisPercent,
+                alarmRepeatSec = userThresholds.alarmRepeatSec
             )
         }
     }
@@ -228,7 +256,7 @@ class ControlViewModel(
     }
 
     private fun onOutputsChanged(previous: Decision?, decision: Decision) {
-        Log.d(TAG, decision.reason)
+        AppLog.d(TAG, decision.reason)
         controlRepository.addLog(
             "прожектор=${onOff(decision.torchOn)} (${decision.torchSource?.title ?: "—"}), " +
                 "сирена=${onOff(decision.alarmActive)} (${decision.alarmSource?.title ?: "—"})"
@@ -238,6 +266,7 @@ class ControlViewModel(
         }
         // Зворотний зв'язок у хмару: що реально зроблено
         viewModelScope.launch {
+            // report() повертає Result і не кидає винятків: помилку мережі вже записано в журнал каналу
             controlRepository.report(
                 ActuatorReport(
                     torch = decision.torchOn,
@@ -256,11 +285,15 @@ class ControlViewModel(
     private fun onOff(on: Boolean) = if (on) "УВІМК" else "вимк"
 
     private fun send(text: String) {
-        viewModelScope.launch { _events.send(ControlEvent.ShowSnackbar(text)) }
+        viewModelScope.launch { _events.send(ControlEvent.ShowMessage(text)) }
+    }
+
+    private fun sendError(text: String) {
+        viewModelScope.launch { _events.send(ControlEvent.ShowError(text)) }
     }
 
     override fun onCleared() {
-        // ЛР7: актуатор тепер спільний (живе в AppContainer), тому не release(), а лише
+        // ЛР7: актуатор тепер спільний (@Singleton), тому не release(), а лише
         // вимикаємо виходи — інакше після повернення в додаток TorchCallback уже не працював би
         actuator.stopAlarm()
         if (actuator.torchOn.value) actuator.toggleFlashlight(false)

@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.domain.engine
 
+import com.lab.vibrationanalyzer.domain.model.ChartPoint
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue

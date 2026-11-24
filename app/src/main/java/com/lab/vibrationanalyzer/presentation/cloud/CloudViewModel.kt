@@ -1,14 +1,20 @@
 package com.lab.vibrationanalyzer.presentation.cloud
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.core.error.ErrorMapper
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.GsonBuilder
 import com.lab.vibrationanalyzer.domain.device.INetworkMonitor
 import com.lab.vibrationanalyzer.data.remote.CloudConfig
 import com.lab.vibrationanalyzer.domain.model.CloudRecord
-import com.lab.vibrationanalyzer.data.repository.CloudRepository
+import com.lab.vibrationanalyzer.domain.repository.CloudRepository
 import com.lab.vibrationanalyzer.domain.model.OfferResult
-import com.lab.vibrationanalyzer.data.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.model.toSensorData
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,11 +34,12 @@ import kotlinx.coroutines.launch
  * Усі корутини запускаються у viewModelScope (це CoroutineScope, прив'язаний до ViewModel),
  * а сам HTTP-запит виконується на Dispatchers.IO, тому UI-потік ніколи не блокується.
  */
-class CloudViewModel(
+@HiltViewModel
+class CloudViewModel @Inject constructor(
     private val vibrationRepository: VibrationRepository,
     private val cloudRepository: CloudRepository,
     private val network: INetworkMonitor,
-    private val config: CloudConfig
+    private val errorHandler: ErrorHandler
 ) : ViewModel() {
 
     private val gson = GsonBuilder().setPrettyPrinting().create()
@@ -42,8 +49,8 @@ class CloudViewModel(
             isOnline = network.isOnline.value,
             intervalSec = (cloudRepository.policy.intervalMs / 1000).toInt(),
             delta = cloudRepository.policy.delta,
-            deviceId = config.deviceId,
-            usingMockApi = config.mode == CloudConfig.Mode.MOCK_REST
+            deviceId = cloudRepository.deviceId,
+            usingMockApi = cloudRepository.usingMockApi
         )
     )
     val state: StateFlow<CloudState> = _state.asStateFlow()
@@ -75,7 +82,7 @@ class CloudViewModel(
                     notifyOffline()
                 } else if (offlineNotified) {
                     offlineNotified = false
-                    val sent = cloudRepository.flushPending()
+                    val sent = runCatching { cloudRepository.flushPending() }.getOrDefault(0)
                     send("Інтернет відновлено" + if (sent > 0) ". Досилано записів: $sent" else "")
                 }
             }
@@ -85,11 +92,13 @@ class CloudViewModel(
         viewModelScope.launch {
             vibrationRepository.latest.filterNotNull().collect { reading ->
                 if (!_state.value.syncEnabled) return@collect
-                when (val result = cloudRepository.offer(reading.toSensorData(config.deviceId))) {
+                when (val result = cloudRepository.offer(reading.toSensorData(cloudRepository.deviceId))) {
                     OfferResult.Queued -> notifyOffline()
                     is OfferResult.Failed -> if (!errorNotified) {
                         errorNotified = true
-                        send("Хмара недоступна: ${result.error}. Запис збережено зі статусом Pending")
+                        // Технічна помилка мережі/сервера: деталі вже в Logcat (CloudRepositoryImpl),
+                        // користувачу — лише «Something went wrong»; запис лишається в черзі Pending
+                        sendError(ErrorMapper.GENERIC_MESSAGE)
                     }
                     is OfferResult.Sent -> errorNotified = false
                     OfferResult.Skipped -> Unit
@@ -122,8 +131,9 @@ class CloudViewModel(
                 send("Немає інтернету. Записів у черзі: ${_state.value.sync.pendingCount}")
                 return@launch
             }
-            val sent = cloudRepository.flushPending()
-            send("Досилано записів: $sent")
+            runCatching { cloudRepository.flushPending() }
+                .onSuccess { send("Досилано записів: $it") }
+                .onFailure { sendError(errorHandler.handle(TAG, it, "повторна відправка черги")) }
         }
     }
 
@@ -134,6 +144,14 @@ class CloudViewModel(
     }
 
     private fun send(text: String) {
-        viewModelScope.launch { _events.send(CloudEvent.ShowSnackbar(text)) }
+        viewModelScope.launch { _events.send(CloudEvent.ShowMessage(text)) }
+    }
+
+    private fun sendError(text: String) {
+        viewModelScope.launch { _events.send(CloudEvent.ShowError(text)) }
+    }
+
+    private companion object {
+        const val TAG = "CLOUD_SYNC"
     }
 }

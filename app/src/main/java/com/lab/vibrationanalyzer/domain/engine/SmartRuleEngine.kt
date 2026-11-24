@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.domain.engine
 
+import kotlinx.coroutines.flow.map
+
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleEvaluation
 import com.lab.vibrationanalyzer.domain.model.RuleFiring

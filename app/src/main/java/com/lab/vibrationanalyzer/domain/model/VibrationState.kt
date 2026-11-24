@@ -18,9 +18,12 @@ enum class VibrationState(val title: String, val description: String) {
         const val ELEVATED_THRESHOLD = 0.3f   // м/с²
         const val CRITICAL_THRESHOLD = 1.5f   // м/с²
 
-        fun fromRms(rms: Float): VibrationState = when {
-            rms >= CRITICAL_THRESHOLD -> CRITICAL
-            rms >= ELEVATED_THRESHOLD -> ELEVATED
+        fun fromRms(rms: Float): VibrationState = fromRms(rms, ELEVATED_THRESHOLD, CRITICAL_THRESHOLD)
+
+        /** ЛР7: пороги користувача з екрана «Налаштування». */
+        fun fromRms(rms: Float, warning: Float, critical: Float): VibrationState = when {
+            rms >= critical -> CRITICAL
+            rms >= warning -> ELEVATED
             else -> NORMAL
         }
     }

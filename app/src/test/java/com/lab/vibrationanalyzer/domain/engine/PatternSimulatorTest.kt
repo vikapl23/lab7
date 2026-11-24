@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.domain.engine
 
+import kotlinx.coroutines.flow.map
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

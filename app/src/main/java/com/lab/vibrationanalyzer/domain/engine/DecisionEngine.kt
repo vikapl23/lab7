@@ -1,5 +1,12 @@
 package com.lab.vibrationanalyzer.domain.engine
 
+import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
+
+import com.lab.vibrationanalyzer.domain.model.CommandSource
+import com.lab.vibrationanalyzer.domain.model.Decision
+import com.lab.vibrationanalyzer.domain.model.DecisionInput
+import com.lab.vibrationanalyzer.domain.model.ManualMode
+
 import com.lab.vibrationanalyzer.domain.model.VibrationState
 
 /**
@@ -31,14 +38,36 @@ class DecisionEngine(
     /** Критичне значення RMS, м/с². За замовчуванням — поріг «Критична» з ЛР1 (1.5 м/с²). */
     threshold: Float = VibrationState.CRITICAL_THRESHOLD,
     /** Частка порогу для вимкнення: 0.2 → вимкнути, коли RMS < 0.8 · threshold. */
-    val hysteresis: Float = 0.2f,
+    hysteresis: Float = 0.2f,
     /** Поки тривога активна, вібросигнал повторюється з цим інтервалом, мс. */
-    val alarmRepeatMs: Long = 5_000L
+    alarmRepeatMs: Long = 5_000L
 ) {
     var threshold: Float = threshold.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)
         set(value) {
             field = value.coerceIn(MIN_THRESHOLD, MAX_THRESHOLD)
         }
+
+    /** Частка порогу для вимкнення тривоги (0..0.5). ЛР7: задає користувач. */
+    var hysteresis: Float = hysteresis.coerceIn(0f, MAX_HYSTERESIS)
+        set(value) {
+            field = value.coerceIn(0f, MAX_HYSTERESIS)
+        }
+
+    /** Інтервал повтору вібросигналу, мс. ЛР7: задає користувач. */
+    var alarmRepeatMs: Long = alarmRepeatMs.coerceAtLeast(MIN_REPEAT_MS)
+        set(value) {
+            field = value.coerceAtLeast(MIN_REPEAT_MS)
+        }
+
+    /**
+     * ЛР7: застосувати пороги користувача. [overrideThreshold] — поріг із хмари (ЛР4):
+     * команда оператора з Firebase має пріоритет над локальним налаштуванням.
+     */
+    fun applyThresholds(thresholds: AlarmThresholds, overrideThreshold: Float? = null) {
+        threshold = overrideThreshold ?: thresholds.criticalRms
+        hysteresis = thresholds.hysteresisFraction
+        alarmRepeatMs = thresholds.alarmRepeatSec * 1_000L
+    }
 
     /** Поріг вимкнення тривоги (нижня межа гістерезису). */
     val releaseThreshold: Float get() = threshold * (1f - hysteresis)
@@ -129,48 +158,8 @@ class DecisionEngine(
     companion object {
         const val MIN_THRESHOLD = 0.3f
         const val MAX_THRESHOLD = 5f
+        const val MAX_HYSTERESIS = 0.5f
+        const val MIN_REPEAT_MS = 1_000L
     }
 }
 
-/** Ручний режим одного актуатора на панелі «Manual Control». */
-enum class ManualMode(val title: String) {
-    AUTO("Авто"),
-    ON("Увімк"),
-    OFF("Вимк")
-}
-
-/** Хто ввімкнув актуатор. */
-enum class CommandSource(val title: String) {
-    MANUAL("ручне керування"),
-    CLOUD("команда з хмари"),
-    AUTO("поріг вібрації"),
-    AI("ШІ: спроба злому"),   // ЛР6: модель TensorFlow Lite
-    RULE("smart-правило")     // ЛР7: правило користувача
-}
-
-/** Усе, на основі чого DecisionEngine приймає рішення. */
-data class DecisionInput(
-    val rms: Float,
-    val nowMs: Long,
-    val autoEnabled: Boolean = true,
-    val manualTorch: ManualMode = ManualMode.AUTO,
-    val manualAlarm: ManualMode = ManualMode.AUTO,
-    val cloudTorch: Boolean = false,   // control/led_status у Firebase
-    val cloudAlarm: Boolean = false,   // control/alarm у Firebase
-    val aiAnomaly: Boolean = false,    // ЛР6: модель стабільно бачить «Спробу злому»
-    val ruleTorch: Boolean = false,    // ЛР7: активне правило з дією «прожектор»
-    val ruleAlarm: Boolean = false     // ЛР7: активне правило з дією «вібрація»
-)
-
-/** Рішення: бажаний стан актуаторів і разові дії (вібрувати зараз / зупинити вібрацію). */
-data class Decision(
-    val thresholdExceeded: Boolean,
-    val aiAnomaly: Boolean = false,
-    val torchOn: Boolean,
-    val torchSource: CommandSource?,
-    val alarmActive: Boolean,
-    val alarmSource: CommandSource?,
-    val vibrateNow: Boolean,
-    val stopVibration: Boolean,
-    val reason: String
-)

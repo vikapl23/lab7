@@ -1,14 +1,16 @@
 package com.lab.vibrationanalyzer.presentation.dashboard
 
+import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
+
 import com.lab.vibrationanalyzer.domain.model.VibrationClass
 import com.lab.vibrationanalyzer.domain.model.VibrationState
 import com.lab.vibrationanalyzer.domain.device.ble.BleConnectionState
 import com.lab.vibrationanalyzer.domain.device.ble.HubStatus
-import com.lab.vibrationanalyzer.data.sync.OutboxState
-import com.lab.vibrationanalyzer.data.repository.StorageHealth
+import com.lab.vibrationanalyzer.domain.model.OutboxState
+import com.lab.vibrationanalyzer.domain.model.StorageHealth
 import com.lab.vibrationanalyzer.domain.model.SyncStatus
-import com.lab.vibrationanalyzer.data.local.entity.StateEvent
-import com.lab.vibrationanalyzer.domain.system.StorageInfo
+import com.lab.vibrationanalyzer.domain.model.StateEvent
+import com.lab.vibrationanalyzer.domain.model.StorageInfo
 import com.lab.vibrationanalyzer.domain.model.SystemStatus
 
 // ЛР7. State головного екрана Dashboard — усе, що видно на ньому. Тільки val.
@@ -41,7 +43,9 @@ data class DashboardState(
     val storage: StorageHealth = StorageHealth(),
     val storageInfo: StorageInfo = StorageInfo(),
     val noiseFilter: Boolean = true,
-    val bleAutoProtect: Boolean = true
+    val bleAutoProtect: Boolean = true,
+    // ЛР7: пороги користувача (для шкали RMS на віджеті стану)
+    val thresholds: AlarmThresholds = AlarmThresholds.DEFAULT
 )
 
 sealed interface DashboardAction {
@@ -52,4 +56,10 @@ sealed interface DashboardAction {
     data object SyncNowClick : DashboardAction
     data class NoiseFilterToggled(val enabled: Boolean) : DashboardAction
     data class AutoProtectToggled(val enabled: Boolean) : DashboardAction
+}
+
+/** Разові повідомлення головного екрана (Snackbar). */
+sealed interface DashboardEvent {
+    data class ShowMessage(val text: String) : DashboardEvent
+    data class ShowError(val text: String) : DashboardEvent
 }

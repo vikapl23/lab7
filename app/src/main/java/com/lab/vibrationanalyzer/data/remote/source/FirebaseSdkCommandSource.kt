@@ -1,7 +1,9 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
+import com.lab.vibrationanalyzer.domain.model.ChannelMode
+
 import android.content.Context
-import android.util.Log
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.database.DataSnapshot
@@ -73,13 +75,13 @@ class FirebaseSdkCommandSource(
         val controlListener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val json = gson.toJsonTree(snapshot.value)   // Map/Boolean/Long → JSON
-                Log.d(TAG, "onDataChange: $json")
+                AppLog.d(TAG, "onDataChange: $json")
                 trySend(ControlUpdate.Command(json.toControlCommand(), json.toString()))
             }
 
             override fun onCancelled(error: DatabaseError) {
                 // Наприклад, правила бази забороняють читання (Permission denied)
-                Log.e(TAG, "onCancelled: ${error.message}")
+                AppLog.e(TAG, "onCancelled: ${error.message}")
                 close(IOException("Firebase: ${error.message}"))
             }
         }
@@ -105,7 +107,7 @@ class FirebaseSdkCommandSource(
             // Корутину скасовано (вимкнули канал або змінили режим) → знімаємо слухачів
             control.removeEventListener(controlListener)
             connected.removeEventListener(connectionListener)
-            Log.d(TAG, "ValueEventListener знято")
+            AppLog.d(TAG, "ValueEventListener знято")
         }
     }
 

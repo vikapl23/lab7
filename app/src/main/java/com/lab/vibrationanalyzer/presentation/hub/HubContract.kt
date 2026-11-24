@@ -44,4 +44,5 @@ sealed interface HubAction {
 sealed interface HubEvent {
     data object RequestBlePermissions : HubEvent
     data class ShowMessage(val text: String) : HubEvent
+    data class ShowError(val text: String) : HubEvent
 }

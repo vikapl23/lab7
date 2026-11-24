@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.lab.vibrationanalyzer.presentation.ai.AiViewModel
 import com.lab.vibrationanalyzer.presentation.analytics.AnalyticsScreen
-import com.lab.vibrationanalyzer.presentation.analytics.SensorViewModel
+import com.lab.vibrationanalyzer.presentation.analytics.AnalyticsViewModel
 import com.lab.vibrationanalyzer.presentation.cloud.CloudEvent
 import com.lab.vibrationanalyzer.presentation.cloud.CloudScreen
 import com.lab.vibrationanalyzer.presentation.cloud.CloudViewModel
@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
     private val hubVm: HubViewModel by viewModels { container.viewModelFactory }
     private val cloudVm: CloudViewModel by viewModels { container.viewModelFactory }           // ЛР3
     private val controlVm: ControlViewModel by viewModels { container.viewModelFactory }       // ЛР4
-    private val sensorVm: SensorViewModel by viewModels { container.viewModelFactory }         // ЛР5
+    private val sensorVm: AnalyticsViewModel by viewModels { container.viewModelFactory }         // ЛР5
     private val aiVm: AiViewModel by viewModels { container.viewModelFactory }                 // ЛР6
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,7 +109,7 @@ private fun AppScaffold(
     hubVm: HubViewModel,
     cloudVm: CloudViewModel,
     controlVm: ControlViewModel,
-    sensorVm: SensorViewModel,
+    sensorVm: AnalyticsViewModel,
     aiVm: AiViewModel,
     orchestrator: SmartSystemOrchestrator
 ) {

@@ -6,7 +6,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.util.Log
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,7 +37,7 @@ class NetworkMonitor(context: Context) : INetworkMonitor {
     }
 
     private fun update(online: Boolean) {
-        if (_isOnline.value != online) Log.d(TAG, "мережа: ${if (online) "є" else "немає"}")
+        if (_isOnline.value != online) AppLog.d(TAG, "мережа: ${if (online) "є" else "немає"}")
         _isOnline.value = online
     }
 

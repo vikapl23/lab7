@@ -1,5 +1,12 @@
 package com.lab.vibrationanalyzer.presentation.monitor
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.domain.usecase.thresholds.ObserveThresholdsUseCase
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lab.vibrationanalyzer.domain.engine.MedianNoiseFilter
@@ -9,8 +16,8 @@ import com.lab.vibrationanalyzer.domain.engine.VibrationAnalyzer
 import com.lab.vibrationanalyzer.domain.engine.WearSimulator
 import com.lab.vibrationanalyzer.domain.device.AccelSample
 import com.lab.vibrationanalyzer.domain.device.ISensorReader
-import com.lab.vibrationanalyzer.data.repository.CloudRepository
-import com.lab.vibrationanalyzer.data.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.repository.CloudRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.model.toReading
 import com.lab.vibrationanalyzer.domain.settings.SystemSettings
 import kotlinx.coroutines.Job
@@ -27,16 +34,19 @@ import kotlinx.coroutines.launch
  * аналізує дані і публікує результат у State та в репозиторій.
  * ViewModel переживає поворот екрана, тому ковзне вікно і знос не губляться.
  *
- * ЛР7 (Manual DI): усі залежності приходять через конструктор з AppContainer,
+ * ЛР7 (Hilt): усі залежності впроваджує Hilt через @Inject-конструктор,
  * ViewModel сама нічого не створює і не знає про Application.
  * ЛР7 (хибні спрацювання): перед аналізатором стоїть медіанний фільтр шуму [noiseFilter].
  */
-class MonitorViewModel(
+@HiltViewModel
+class MonitorViewModel @Inject constructor(
     private val sensorReader: ISensorReader,
     private val repository: VibrationRepository,
     private val cloudRepository: CloudRepository,   // ЛР3: лише читаємо статус для індикатора
     private val settings: SystemSettings,
-    private val noiseFilter: NoiseFilter = MedianNoiseFilter()
+    private val noiseFilter: NoiseFilter,
+    private val observeThresholds: ObserveThresholdsUseCase,   // ЛР7: пороги користувача
+    private val errorHandler: ErrorHandler
 ) : ViewModel() {
 
     private val analyzer = VibrationAnalyzer()
@@ -63,6 +73,13 @@ class MonitorViewModel(
         viewModelScope.launch {
             cloudRepository.state.collect { sync ->
                 _state.update { it.copy(cloudStatus = sync.status, cloudOk = sync.indicatorOk) }
+            }
+        }
+        // ЛР7: пороги з екрана «Налаштування» → аналізатор (стан Норма/Увага/Критична)
+        viewModelScope.launch {
+            observeThresholds().collect { thresholds ->
+                analyzer.applyThresholds(thresholds)
+                _state.update { it.copy(thresholds = thresholds) }
             }
         }
         // ЛР7: перемикач фільтра шуму (на Моніторі або на Dashboard) → State; історію фільтра скидаємо
@@ -100,7 +117,16 @@ class MonitorViewModel(
         if (sensorJob != null || !sensorReader.isAvailable) return
         _state.update { it.copy(isRunning = true) }
         sensorJob = viewModelScope.launch {
-            sensorReader.readings().collect(::onSample)
+            try {
+                sensorReader.readings().collect(::onSample)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Технічна помилка сенсора: користувач бачить «Something went wrong», Logcat — stacktrace
+                _state.update { it.copy(isRunning = false) }
+                sensorJob = null
+                _events.send(MonitorEvent.ShowError(errorHandler.handle(TAG, e, "помилка читання акселерометра")))
+            }
         }
     }
 
@@ -150,5 +176,6 @@ class MonitorViewModel(
     private companion object {
         /** Амплітуда штучного викиду, м/с². Один такий відлік без фільтра дає RMS ≈ 25/√50 ≈ 3.5. */
         const val SPIKE_AMPLITUDE = 25f
+        const val TAG = "MONITOR"
     }
 }

@@ -1,30 +1,17 @@
 package com.lab.vibrationanalyzer.domain.settings
 
+import com.lab.vibrationanalyzer.domain.repository.SettingsStorage
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-
-/** ЛР7. Де зберігати налаштування. У додатку — SharedPreferences, у тестах — звичайна Map. */
-interface ISettingsStorage {
-    fun getBoolean(key: String, default: Boolean): Boolean
-    fun putBoolean(key: String, value: Boolean)
-}
-
-/** Реалізація в пам'яті — для JVM-тестів. */
-class InMemorySettingsStorage : ISettingsStorage {
-    private val map = HashMap<String, Boolean>()
-    override fun getBoolean(key: String, default: Boolean) = map[key] ?: default
-    override fun putBoolean(key: String, value: Boolean) {
-        map[key] = value
-    }
-}
 
 /**
  * ЛР7. Налаштування системи, які користувач змінює на Dashboard / Моніторі / Смарт-хабі.
  * Кожне — StateFlow (екрани і оркестратор реагують на зміну одразу) + запис у сховище
  * (переживає перезапуск додатка).
  */
-class SystemSettings(private val storage: ISettingsStorage) {
+class SystemSettings(private val storage: SettingsStorage) {
 
     private val _noiseFilter = MutableStateFlow(storage.getBoolean(KEY_NOISE_FILTER, true))
     /** Медіанний фільтр шуму перед аналізатором (захист від хибних спрацювань). */

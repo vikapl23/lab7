@@ -1,9 +1,11 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
+import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
+
 import com.lab.vibrationanalyzer.data.remote.CloudConfig
 import com.lab.vibrationanalyzer.data.remote.api.CloudApi
 
-import android.util.Log
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -49,7 +51,7 @@ class RetrofitEventUploader(
         .writeTimeout(15, TimeUnit.SECONDS)
         .addInterceptor(
             HttpLoggingInterceptor { message ->
-                Log.d(TAG, message.replace(AUTH_REGEX, "auth=***"))
+                AppLog.d(TAG, message.replace(AUTH_REGEX, "auth=***"))
             }.apply { level = HttpLoggingInterceptor.Level.BODY }
         )
         .build()

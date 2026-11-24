@@ -1,25 +1,5 @@
 package com.lab.vibrationanalyzer.domain.model
 
-/** ЛР3. Стан хмарної синхронізації. Від нього залежить колір індикатора. */
-enum class SyncStatus(val title: String) {
-    IDLE("Очікування першої відправки"),
-    SENDING("Відправка…"),
-    SYNCED("Синхронізовано"),
-    PENDING("Pending: немає інтернету"),
-    ERROR("Помилка запиту")
-}
-
-/** Один рядок журналу відправок на екрані «Хмара». */
-data class CloudRecord(
-    val data: SensorData,
-    val reason: String,          // «таймер», «зміна Δ», «з черги»…
-    val result: Result,
-    val remoteId: String? = null,
-    val error: String? = null
-) {
-    enum class Result { SENT, PENDING, FAILED }
-}
-
 /** Усе, що репозиторій знає про синхронізацію. */
 data class CloudSyncState(
     val backendName: String = "",
@@ -47,10 +27,3 @@ data class CloudSyncState(
         }
 }
 
-/** Що сталося з відліком, переданим у [CloudRepository.offer]. */
-sealed interface OfferResult {
-    data object Skipped : OfferResult                    // ще не час відправляти
-    data class Sent(val remoteId: String) : OfferResult  // успішно, сервер повернув id
-    data object Queued : OfferResult                     // немає інтернету → Pending
-    data class Failed(val error: String) : OfferResult   // помилка мережі/сервера
-}

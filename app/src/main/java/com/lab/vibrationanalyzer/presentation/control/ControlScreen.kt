@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.presentation.control
 
+import com.lab.vibrationanalyzer.presentation.ai.components.color
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -36,12 +38,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lab.vibrationanalyzer.domain.engine.CommandSource
+import com.lab.vibrationanalyzer.domain.model.CommandSource
 import com.lab.vibrationanalyzer.domain.engine.DecisionEngine
-import com.lab.vibrationanalyzer.domain.engine.ManualMode
-import com.lab.vibrationanalyzer.data.remote.source.ChannelMode
-import com.lab.vibrationanalyzer.data.repository.ChannelStatus
-import com.lab.vibrationanalyzer.data.repository.ControlLogEntry
+import com.lab.vibrationanalyzer.domain.model.ManualMode
+import com.lab.vibrationanalyzer.domain.model.ChannelMode
+import com.lab.vibrationanalyzer.domain.model.ChannelStatus
+import com.lab.vibrationanalyzer.domain.model.ControlLogEntry
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

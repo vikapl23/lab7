@@ -1,9 +1,15 @@
 package com.lab.vibrationanalyzer.data.repository
 
+import kotlinx.coroutines.flow.map
+
+import com.lab.vibrationanalyzer.domain.repository.ControlRepository
+
+import com.lab.vibrationanalyzer.domain.model.ChannelStatus
+
 import com.lab.vibrationanalyzer.domain.model.ActuatorReport
 import com.lab.vibrationanalyzer.domain.model.ControlCommand
 
-import com.lab.vibrationanalyzer.data.remote.source.ChannelMode
+import com.lab.vibrationanalyzer.domain.model.ChannelMode
 import com.lab.vibrationanalyzer.data.remote.source.ControlUpdate
 import com.lab.vibrationanalyzer.data.remote.source.IActuatorFeedback
 import com.lab.vibrationanalyzer.data.remote.source.ICloudCommandSource

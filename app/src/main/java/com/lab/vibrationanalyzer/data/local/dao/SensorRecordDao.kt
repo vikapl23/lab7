@@ -1,6 +1,8 @@
 package com.lab.vibrationanalyzer.data.local.dao
 
-import com.lab.vibrationanalyzer.data.local.entity.SensorRecord
+import com.lab.vibrationanalyzer.domain.model.RecordStats
+
+import com.lab.vibrationanalyzer.data.local.entity.SensorRecordEntity
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -27,7 +29,7 @@ interface SensorRecordDao {
 
     /** Записати один вимір. Повертає id нового рядка. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(record: SensorRecord): Long
+    suspend fun insert(record: SensorRecordEntity): Long
 
     /**
      * Останні [limit] записів для графіка, у порядку зростання часу (зліва старі, справа нові).
@@ -40,22 +42,22 @@ interface SensorRecordDao {
         ) ORDER BY timestamp ASC, id ASC
         """
     )
-    fun observeLast(limit: Int): Flow<List<SensorRecord>>
+    fun observeLast(limit: Int): Flow<List<SensorRecordEntity>>
 
     /** Те саме, але разово (без підписки) — для тестів і експорту. */
     @Query("SELECT * FROM sensor_records ORDER BY timestamp DESC, id DESC LIMIT :limit")
-    suspend fun getLast(limit: Int): List<SensorRecord>
+    suspend fun getLast(limit: Int): List<SensorRecordEntity>
 
     /** Усі записи, новіші за [since] (мс), — «графік активності за останню годину». */
     @Query("SELECT * FROM sensor_records WHERE timestamp >= :since ORDER BY timestamp ASC, id ASC")
-    fun observeSince(since: Long): Flow<List<SensorRecord>>
+    fun observeSince(since: Long): Flow<List<SensorRecordEntity>>
 
     /** Історія спрацювань системи безпеки: лише записи, коли працював актуатор. */
     @Query(
         "SELECT * FROM sensor_records WHERE actionTriggered = 1 " +
             "ORDER BY timestamp DESC, id DESC LIMIT :limit"
     )
-    fun observeTriggered(limit: Int): Flow<List<SensorRecord>>
+    fun observeTriggered(limit: Int): Flow<List<SensorRecordEntity>>
 
     /** Зведена статистика за період (агрегатні функції SQL рахує сама SQLite). */
     @Query(
@@ -92,19 +94,3 @@ interface SensorRecordDao {
     suspend fun deleteAll(): Int
 }
 
-/**
- * Результат агрегатного запиту [SensorRecordDao.observeStats].
- * Це НЕ таблиця (немає @Entity) — Room просто розкладає колонки SELECT у поля за назвами.
- * AVG, MAX і SUM повертають NULL, коли рядків немає, тому ці поля nullable.
- * (Значень за замовчуванням навмисно немає: тоді в класу один конструктор і Room не вагається.)
- */
-data class RecordStats(
-    val count: Int,
-    val average: Float?,
-    val maximum: Float?,
-    val triggeredCount: Int?
-) {
-    companion object {
-        val EMPTY = RecordStats(count = 0, average = null, maximum = null, triggeredCount = null)
-    }
-}

@@ -1,22 +1,11 @@
 package com.lab.vibrationanalyzer.domain.engine
 
+import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
+
 import com.lab.vibrationanalyzer.domain.model.VibrationState
 
+import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import kotlin.math.sqrt
-
-/** Результат аналізу одного відліку акселерометра. */
-data class VibrationSnapshot(
-    val x: Float,                 // сире прискорення по осі X, м/с²
-    val y: Float,                 // сире прискорення по осі Y, м/с²
-    val z: Float,                 // сире прискорення по осі Z, м/с²
-    val magnitude: Float,         // модуль повного вектора |a|, м/с²
-    val dynamic: Float,           // модуль динамічного прискорення (без гравітації), м/с²
-    val rms: Float,               // RMS динамічного прискорення у ковзному вікні, м/с²
-    val peak: Float,              // максимальне динамічне прискорення у вікні, м/с²
-    val state: VibrationState,
-    val wearPercent: Float,       // умовний накопичений знос, %
-    val history: List<Float>      // останні значення dynamic для графіка
-)
 
 /**
  * Аналізатор вібрації. Не залежить від Android API, тому покривається
@@ -45,6 +34,20 @@ class VibrationAnalyzer(
     private var lastTimestampNs = 0L
     var wearPercent = 0f
         private set
+
+    /** ЛР7: поріг «Увага» користувача, м/с². */
+    var warningThreshold: Float = VibrationState.ELEVATED_THRESHOLD
+        private set
+
+    /** ЛР7: критичний поріг користувача, м/с². */
+    var criticalThreshold: Float = VibrationState.CRITICAL_THRESHOLD
+        private set
+
+    /** ЛР7: застосувати пороги з екрана «Налаштування» (значення вже перевірені). */
+    fun applyThresholds(thresholds: AlarmThresholds) {
+        warningThreshold = thresholds.warningRms
+        criticalThreshold = thresholds.criticalRms
+    }
 
     /**
      * Обробляє один відлік.
@@ -76,7 +79,7 @@ class VibrationAnalyzer(
         }
         val rms = sqrt((sumOfSquares.coerceAtLeast(0.0) / window.size)).toFloat()
         val peak = window.max()
-        val state = VibrationState.fromRms(rms)
+        val state = VibrationState.fromRms(rms, warningThreshold, criticalThreshold)
 
         // Накопичення зносу (умовна модель): 0.2 %/с у стані ELEVATED, 2 %/с у CRITICAL
         if (lastTimestampNs != 0L && timestampNs > lastTimestampNs) {

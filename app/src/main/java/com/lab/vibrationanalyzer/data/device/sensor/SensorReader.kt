@@ -8,7 +8,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.util.Log
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -40,10 +40,10 @@ class SensorReader(context: Context) : ISensorReader {
         // SENSOR_DELAY_GAME ≈ 50 Гц — достатньо для аналізу вібрації
         val registered = sensor != null &&
             manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
-        Log.d(TAG, "registerListener: $registered")
+        AppLog.d(TAG, "registerListener: $registered")
         awaitClose {
             manager.unregisterListener(listener)
-            Log.d(TAG, "unregisterListener")
+            AppLog.d(TAG, "unregisterListener")
         }
     }
 

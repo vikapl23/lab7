@@ -50,4 +50,7 @@ interface IBleConnector {
 
     /** Відправити дані на пристрій і дочекатися підтвердження (ACK). */
     suspend fun sendData(data: String): Result<Unit>
+
+    /** Імітація радіоперешкод (втрата/пошкодження пакетів, обриви) — для перевірки надійності. */
+    var interference: Boolean
 }

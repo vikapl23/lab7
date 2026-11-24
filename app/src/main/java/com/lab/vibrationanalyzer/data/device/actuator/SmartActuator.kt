@@ -14,7 +14,7 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.util.Log
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -72,7 +72,7 @@ class SmartActuator(context: Context) : ISmartActuator {
         override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
             if (cameraId == torchCameraId) {
                 _torchOn.value = enabled
-                Log.d(TAG, "TorchCallback: ліхтарик ${if (enabled) "УВІМК" else "ВИМК"}")
+                AppLog.d(TAG, "TorchCallback: ліхтарик ${if (enabled) "УВІМК" else "ВИМК"}")
             }
         }
     }
@@ -81,13 +81,13 @@ class SmartActuator(context: Context) : ISmartActuator {
         if (torchCameraId != null) {
             cameraManager?.registerTorchCallback(torchCallback, Handler(Looper.getMainLooper()))
         }
-        Log.d(TAG, "актуатори: спалах=${hasFlash} (camera=$torchCameraId), вібромотор=$hasVibrator")
+        AppLog.d(TAG, "актуатори: спалах=${hasFlash} (camera=$torchCameraId), вібромотор=$hasVibrator")
     }
 
     override fun triggerAlarm() {
         val v = vibrator
         if (v == null || !hasVibrator) {
-            Log.w(TAG, "triggerAlarm: вібромотора немає — сирена лише на екрані")
+            AppLog.w(TAG, "triggerAlarm: вібромотора немає — сирена лише на екрані")
             return
         }
         // Патерн «сирени»: пауза 0, 400 мс вібро, 200 пауза, 400 вібро, 200 пауза, 800 вібро
@@ -98,9 +98,9 @@ class SmartActuator(context: Context) : ISmartActuator {
             } else {
                 v.vibrate(effect)
             }
-            Log.d(TAG, "triggerAlarm: вібросигнал ${ALARM_PATTERN.joinToString("/")} мс")
+            AppLog.d(TAG, "triggerAlarm: вібросигнал ${ALARM_PATTERN.joinToString("/")} мс")
         } catch (e: SecurityException) {
-            Log.e(TAG, "triggerAlarm: немає дозволу VIBRATE", e)
+            AppLog.e(TAG, "triggerAlarm: немає дозволу VIBRATE", e)
         }
     }
 
@@ -110,7 +110,7 @@ class SmartActuator(context: Context) : ISmartActuator {
         } else {
             vibrator?.cancel()
         }
-        Log.d(TAG, "stopAlarm: вібрацію зупинено")
+        AppLog.d(TAG, "stopAlarm: вібрацію зупинено")
     }
 
     override fun toggleFlashlight(status: Boolean): Boolean {
@@ -119,20 +119,20 @@ class SmartActuator(context: Context) : ISmartActuator {
         if (id == null || manager == null) {
             // Немає спалаху (емулятор) — віртуальний ліхтарик
             _torchOn.value = status
-            Log.w(TAG, "toggleFlashlight($status): FEATURE_CAMERA_FLASH немає — віртуальний режим")
+            AppLog.w(TAG, "toggleFlashlight($status): FEATURE_CAMERA_FLASH немає — віртуальний режим")
             return false
         }
         return try {
             manager.setTorchMode(id, status)   // результат прийде в torchCallback
-            Log.d(TAG, "setTorchMode(camera=$id, $status)")
+            AppLog.d(TAG, "setTorchMode(camera=$id, $status)")
             true
         } catch (e: CameraAccessException) {
             // Камера зайнята іншим додатком або вимкнена політикою
-            Log.e(TAG, "setTorchMode: камера недоступна (${e.reason})", e)
+            AppLog.e(TAG, "setTorchMode: камера недоступна (${e.reason})", e)
             _torchOn.value = status
             false
         } catch (e: IllegalArgumentException) {
-            Log.e(TAG, "setTorchMode: некоректний cameraId=$id", e)
+            AppLog.e(TAG, "setTorchMode: некоректний cameraId=$id", e)
             _torchOn.value = status
             false
         }
@@ -150,7 +150,7 @@ class SmartActuator(context: Context) : ISmartActuator {
                 .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
         }
     } catch (e: CameraAccessException) {
-        Log.e(TAG, "не вдалося отримати список камер", e)
+        AppLog.e(TAG, "не вдалося отримати список камер", e)
         null
     }
 

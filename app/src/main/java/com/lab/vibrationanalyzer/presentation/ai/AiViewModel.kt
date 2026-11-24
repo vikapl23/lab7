@@ -1,5 +1,12 @@
 package com.lab.vibrationanalyzer.presentation.ai
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+
+import com.lab.vibrationanalyzer.core.error.ErrorMapper
+import com.lab.vibrationanalyzer.domain.device.VibrationClassifierFactory
+
 import com.lab.vibrationanalyzer.domain.device.IVibrationClassifier
 import com.lab.vibrationanalyzer.domain.engine.ai.AiPipeline
 import com.lab.vibrationanalyzer.domain.engine.ai.InsightSmoother
@@ -8,11 +15,11 @@ import com.lab.vibrationanalyzer.domain.model.ModelSpec
 import com.lab.vibrationanalyzer.domain.model.VibrationClass
 
 import android.os.SystemClock
-import android.util.Log
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lab.vibrationanalyzer.domain.model.VibrationReading
-import com.lab.vibrationanalyzer.data.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,27 +40,28 @@ import kotlinx.coroutines.withContext
  * Inference — CPU-інтенсивна задача, тому вона йде в пулі потоків Dispatchers.Default.
  * UI-потік лише кладе відлік у буфер (мікросекунди) і малює результат.
  *
- * ЛР7 (Manual DI): модель створює фабрика [classifierFactory] з AppContainer.
+ * ЛР7 (Hilt): модель створює фабрика [VibrationClassifierFactory] з DeviceModule.
  * Якщо файл моделі пошкоджений, фабрика кидає виняток — ViewModel його ловить, і система
  * працює далі лише на порогових правилах (graceful degradation), а не падає.
  */
-class AiViewModel(
+@HiltViewModel
+class AiViewModel @Inject constructor(
     private val repository: VibrationRepository,
-    classifierFactory: () -> IVibrationClassifier
+    classifierFactory: VibrationClassifierFactory
 ) : ViewModel() {
 
     private val pipeline = AiPipeline()
     private val smoother = InsightSmoother()
 
-    private val classifier: IVibrationClassifier? = runCatching(classifierFactory)
-        .onFailure { Log.e(TAG, "не вдалося завантажити модель", it) }
+    private val classifier: IVibrationClassifier? = runCatching { classifierFactory.create() }
+        .onFailure { AppLog.e(TAG, "не вдалося завантажити модель", it) }
         .getOrNull()
 
     private val _state = MutableStateFlow(
         AiState(
             modelLoaded = classifier != null,
             modelDescription = classifier?.description.orEmpty(),
-            error = if (classifier == null) "Модель ${ModelSpec.MODEL_FILE} не завантажилась (див. Logcat AI_INSIGHT)" else null,
+            error = if (classifier == null) "${ErrorMapper.GENERIC_MESSAGE}: ШІ-аналіз тимчасово недоступний" else null,
             windowFrames = pipeline.windowFrames
         )
     )
@@ -65,7 +73,7 @@ class AiViewModel(
 
     init {
         if (classifier != null) {
-            Log.d(TAG, "модель завантажено: ${classifier.description}")
+            AppLog.d(TAG, "модель завантажено: ${classifier.description}")
             viewModelScope.launch {
                 repository.samples.collect(::onSample)
             }
@@ -100,9 +108,9 @@ class AiViewModel(
             try {
                 // Inference у фоновому потоці (пул Dispatchers.Default = кількість ядер CPU)
                 val (probabilities, ms, thread) = withContext(Dispatchers.Default) {
-                    val start = SystemClock.elapsedRealtimeNanos()
+                    val start = System.nanoTime()
                     val p = classifier.predict(window)
-                    Triple(p, (SystemClock.elapsedRealtimeNanos() - start) / 1_000_000f, Thread.currentThread().name)
+                    Triple(p, (System.nanoTime() - start) / 1_000_000f, Thread.currentThread().name)
                 }
                 if (!_state.value.enabled) return@launch
                 val insight = smoother.update(probabilities, ms, System.currentTimeMillis())
@@ -117,9 +125,12 @@ class AiViewModel(
                 }
                 repository.publishAiInsight(insight)
                 logIfChanged(insight)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.e(TAG, "помилка inference", e)
-                _state.update { it.copy(error = "Помилка inference: ${e.message}") }
+                // Технічна помилка: у Logcat — повний stacktrace, на екрані — «Something went wrong»
+                AppLog.e(TAG, "помилка inference", e)
+                _state.update { it.copy(error = ErrorMapper.userMessage(e)) }
             } finally {
                 busy = false
             }
@@ -129,7 +140,7 @@ class AiViewModel(
     private fun logIfChanged(insight: AiInsight) {
         if (insight.top == lastLoggedClass) return
         lastLoggedClass = insight.top
-        Log.d(
+        AppLog.d(
             TAG,
             "Current Activity: ${insight.headline} · " +
                 insight.probabilities.entries.joinToString { "${it.key.label}=%.2f".format(it.value) } +

@@ -2,6 +2,7 @@ package com.lab.vibrationanalyzer.data.device.ble
 
 import com.lab.vibrationanalyzer.domain.device.ble.BleConnectionState
 import com.lab.vibrationanalyzer.domain.device.ble.BleDevice
+import com.lab.vibrationanalyzer.domain.device.ble.BleException
 import com.lab.vibrationanalyzer.domain.device.ble.BleLogEntry
 import com.lab.vibrationanalyzer.domain.device.ble.BleLogKind
 import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
@@ -54,7 +55,7 @@ class MockBleConnector(
 
     /** Імітація радіоперешкод. */
     @Volatile
-    var interference: Boolean = false
+    override var interference: Boolean = false
 
     private val gattLock = Mutex()
     private var sequence = 0
@@ -64,14 +65,14 @@ class MockBleConnector(
 
     override suspend fun connect(device: BleDevice): Result<Unit> {
         if (_connectionState.value != BleConnectionState.DISCONNECTED) {
-            return Result.failure(IllegalStateException("З'єднання вже встановлюється"))
+            return Result.failure(BleException("З'єднання вже встановлюється"))
         }
         this.device = device
         _connectionState.value = BleConnectionState.CONNECTING
         log(BleLogKind.SYS, "connectGatt(${device.address}, autoConnect=false)")
         delay(CONNECT_DELAY_MS)
         if (_connectionState.value != BleConnectionState.CONNECTING) {
-            return Result.failure(IllegalStateException("Підключення скасовано"))
+            return Result.failure(BleException("Підключення скасовано"))
         }
         log(BleLogKind.SYS, "onConnectionStateChange: STATE_CONNECTED (GATT_SUCCESS)")
 
@@ -79,10 +80,10 @@ class MockBleConnector(
             log(BleLogKind.ERR, "Сервіс ${VibroHubProfile.SERVICE_UUID} не знайдено — disconnect()")
             _connectionState.value = BleConnectionState.DISCONNECTED
             this.device = null
-            return Result.failure(UnsupportedOperationException("${device.name} не підтримує сервіс VibroHub"))
+            return Result.failure(BleException("${device.name} не підтримує сервіс VibroHub"))
         }
         if (_connectionState.value != BleConnectionState.CONNECTING) {
-            return Result.failure(IllegalStateException("Підключення скасовано"))
+            return Result.failure(BleException("Підключення скасовано"))
         }
         _connectionState.value = BleConnectionState.CONNECTED
         startStatusNotifications()
@@ -106,7 +107,7 @@ class MockBleConnector(
     private suspend fun transfer(data: String): Result<Unit> {
         if (_connectionState.value != BleConnectionState.CONNECTED) {
             log(BleLogKind.ERR, "sendData(\"$data\") відхилено: стан ${_connectionState.value.label}")
-            return Result.failure(IllegalStateException("Немає з'єднання"))
+            return Result.failure(BleException("Немає з'єднання"))
         }
         val seq = ++sequence
         val frame = VibroHubProfile.frame(seq, data)
@@ -120,7 +121,7 @@ class MockBleConnector(
 
                 if (interference && random.nextFloat() < LINK_DROP_PROBABILITY) {
                     onLinkLost()
-                    return Result.failure(IllegalStateException("З'єднання втрачено"))
+                    return Result.failure(BleException("З'єднання втрачено"))
                 }
                 if (interference && random.nextFloat() < PACKET_LOSS_PROBABILITY) {
                     delay(ACK_TIMEOUT_MS)
@@ -140,11 +141,11 @@ class MockBleConnector(
                     first == "ACK:$seq" -> return Result.success(Unit)
                     // кадр пошкоджено в ефірі — хаб просить повтор
                     first.endsWith(":CRC") || first.endsWith(":FORMAT") -> continue
-                    else -> return Result.failure(IllegalArgumentException("Хаб відхилив команду: $first"))
+                    else -> return Result.failure(BleException("Хаб відхилив команду: $first"))
                 }
             }
             log(BleLogKind.ERR, "Кадр #$seq не доставлено після $MAX_ATTEMPTS спроб")
-            return Result.failure(IllegalStateException("Пакет не доставлено"))
+            return Result.failure(BleException("Пакет не доставлено"))
         } finally {
             if (_connectionState.value == BleConnectionState.DATA_TRANSFER) {
                 _connectionState.value = BleConnectionState.CONNECTED

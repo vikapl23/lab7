@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.domain.engine
 
+import kotlinx.coroutines.flow.update
+
 import com.lab.vibrationanalyzer.domain.model.EventType
 import com.lab.vibrationanalyzer.domain.model.SystemStatus
 

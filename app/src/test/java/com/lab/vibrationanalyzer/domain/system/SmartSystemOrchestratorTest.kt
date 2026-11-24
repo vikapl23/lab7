@@ -1,8 +1,10 @@
 package com.lab.vibrationanalyzer.domain.system
 
+import kotlinx.coroutines.flow.map
+
 import com.lab.vibrationanalyzer.domain.model.EventType
 import com.lab.vibrationanalyzer.domain.model.SystemStatus
-import com.lab.vibrationanalyzer.domain.settings.InMemorySettingsStorage
+import com.lab.vibrationanalyzer.data.local.prefs.InMemorySettingsStorage
 import com.lab.vibrationanalyzer.domain.settings.SystemSettings
 
 import com.lab.vibrationanalyzer.domain.model.AiInsight
@@ -11,9 +13,9 @@ import com.lab.vibrationanalyzer.domain.model.VibrationState
 import com.lab.vibrationanalyzer.data.device.ble.MockBleConnector
 import com.lab.vibrationanalyzer.data.device.ble.VirtualVibroHub
 import com.lab.vibrationanalyzer.data.repository.FakeStateEventDao
-import com.lab.vibrationanalyzer.data.repository.StateEventRepository
+import com.lab.vibrationanalyzer.domain.repository.StateEventRepository
 import com.lab.vibrationanalyzer.domain.model.VibrationReading
-import com.lab.vibrationanalyzer.data.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleMetric
 import com.lab.vibrationanalyzer.domain.model.RuleOperator

@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.presentation.analytics
 
+import com.lab.vibrationanalyzer.presentation.ai.components.color
+
 import com.lab.vibrationanalyzer.presentation.analytics.components.VibrationLineChart
 
 import android.widget.Toast
@@ -36,10 +38,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lab.vibrationanalyzer.domain.engine.ChartPoint
+import com.lab.vibrationanalyzer.domain.model.ChartPoint
 import com.lab.vibrationanalyzer.domain.engine.RecordingMode
 import com.lab.vibrationanalyzer.data.local.db.AppDatabase
-import com.lab.vibrationanalyzer.data.local.entity.SensorRecord
+import com.lab.vibrationanalyzer.domain.model.SensorRecord
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -50,14 +52,14 @@ private val ColorAlarm = Color(0xFFC62828)
 
 /** ЛР5. Екран «Аналітика»: графік з БД, статистика, журнал спрацювань. */
 @Composable
-fun AnalyticsScreen(vm: SensorViewModel, modifier: Modifier = Modifier) {
+fun AnalyticsScreen(vm: AnalyticsViewModel, modifier: Modifier = Modifier) {
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
             when (event) {
-                is SensorEvent.ShowMessage ->
+                is AnalyticsEvent.ShowMessage ->
                     Toast.makeText(context, event.text, Toast.LENGTH_SHORT).show()
             }
         }
@@ -69,8 +71,8 @@ fun AnalyticsScreen(vm: SensorViewModel, modifier: Modifier = Modifier) {
 // Чиста функція: State на вході, Action на виході. Жодної роботи з БД — лише малювання.
 @Composable
 fun AnalyticsContent(
-    state: SensorState,
-    onAction: (SensorAction) -> Unit,
+    state: AnalyticsState,
+    onAction: (AnalyticsAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -98,7 +100,7 @@ fun AnalyticsContent(
 }
 
 @Composable
-private fun ChartCard(state: SensorState, onAction: (SensorAction) -> Unit) {
+private fun ChartCard(state: AnalyticsState, onAction: (AnalyticsAction) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Графік вібрації (LineChart)", style = MaterialTheme.typography.titleMedium)
@@ -106,7 +108,7 @@ private fun ChartCard(state: SensorState, onAction: (SensorAction) -> Unit) {
                 ChartRange.entries.forEach { r ->
                     FilterChip(
                         selected = state.range == r,
-                        onClick = { onAction(SensorAction.RangeChanged(r)) },
+                        onClick = { onAction(AnalyticsAction.RangeChanged(r)) },
                         label = { Text(r.title) }
                     )
                 }
@@ -140,7 +142,7 @@ private fun ChartCard(state: SensorState, onAction: (SensorAction) -> Unit) {
 }
 
 @Composable
-private fun RecordingCard(state: SensorState, onAction: (SensorAction) -> Unit) {
+private fun RecordingCard(state: AnalyticsState, onAction: (AnalyticsAction) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -153,7 +155,7 @@ private fun RecordingCard(state: SensorState, onAction: (SensorAction) -> Unit) 
                 )
                 Switch(
                     checked = state.recordingEnabled,
-                    onCheckedChange = { onAction(SensorAction.RecordingToggled(it)) }
+                    onCheckedChange = { onAction(AnalyticsAction.RecordingToggled(it)) }
                 )
             }
             Text("Коли записувати:", style = MaterialTheme.typography.bodyMedium)
@@ -161,7 +163,7 @@ private fun RecordingCard(state: SensorState, onAction: (SensorAction) -> Unit) 
                 RecordingMode.entries.forEach { m ->
                     FilterChip(
                         selected = state.mode == m,
-                        onClick = { onAction(SensorAction.ModeChanged(m)) },
+                        onClick = { onAction(AnalyticsAction.ModeChanged(m)) },
                         label = { Text(m.title) }
                     )
                 }
@@ -202,7 +204,7 @@ private fun RecordingCard(state: SensorState, onAction: (SensorAction) -> Unit) 
                 style = MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace
             )
-            OutlinedButton(onClick = { onAction(SensorAction.ClearClick) }) {
+            OutlinedButton(onClick = { onAction(AnalyticsAction.ClearClick) }) {
                 Text("Очистити БД")
             }
         }
@@ -210,7 +212,7 @@ private fun RecordingCard(state: SensorState, onAction: (SensorAction) -> Unit) 
 }
 
 @Composable
-private fun StatsCard(state: SensorState) {
+private fun StatsCard(state: AnalyticsState) {
     val s = state.hourStats
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -24,5 +24,6 @@ sealed interface CloudAction {
 
 // Event — разові повідомлення. Показуються як Snackbar на будь-якій вкладці.
 sealed interface CloudEvent {
-    data class ShowSnackbar(val text: String) : CloudEvent
+    data class ShowMessage(val text: String) : CloudEvent
+    data class ShowError(val text: String) : CloudEvent
 }

@@ -1,5 +1,9 @@
 package com.lab.vibrationanalyzer.presentation.analytics.components
 
+import kotlinx.coroutines.flow.map
+
+import com.lab.vibrationanalyzer.presentation.ai.components.color
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -10,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.lab.vibrationanalyzer.domain.engine.ChartPoint
+import com.lab.vibrationanalyzer.domain.model.ChartPoint
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberBottom
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberStart

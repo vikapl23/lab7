@@ -3,9 +3,9 @@ package com.lab.vibrationanalyzer.data.local.db
 import com.lab.vibrationanalyzer.data.local.dao.SensorRecordDao
 import com.lab.vibrationanalyzer.data.local.dao.SmartRuleDao
 import com.lab.vibrationanalyzer.data.local.dao.StateEventDao
-import com.lab.vibrationanalyzer.data.local.entity.SensorRecord
+import com.lab.vibrationanalyzer.data.local.entity.SensorRecordEntity
 import com.lab.vibrationanalyzer.data.local.entity.SmartRuleEntity
-import com.lab.vibrationanalyzer.data.local.entity.StateEvent
+import com.lab.vibrationanalyzer.data.local.entity.StateEventEntity
 
 import android.content.Context
 import androidx.room.Database
@@ -28,7 +28,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * екземпляр, який повертає [getInstance].
  */
 @Database(
-    entities = [SensorRecord::class, StateEvent::class, SmartRuleEntity::class],
+    entities = [SensorRecordEntity::class, StateEventEntity::class, SmartRuleEntity::class],
     version = 2,
     exportSchema = false
 )

@@ -1,7 +1,9 @@
 package com.lab.vibrationanalyzer.presentation.monitor
 
+import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
+
 import com.lab.vibrationanalyzer.domain.engine.DemoPattern
-import com.lab.vibrationanalyzer.domain.engine.VibrationSnapshot
+import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
 import com.lab.vibrationanalyzer.domain.model.SyncStatus
 
 // State — усе, що видно на екрані «Монітор». Тільки val, значення за замовчуванням.
@@ -22,7 +24,9 @@ data class MonitorState(
     val rawX: Float = 0f,
     val rawY: Float = 0f,
     val rawZ: Float = 0f,
-    val spikesInjected: Int = 0
+    val spikesInjected: Int = 0,
+    // ЛР7: пороги користувача — для шкали RMS і підписів
+    val thresholds: AlarmThresholds = AlarmThresholds.DEFAULT
 )
 
 // Action — усі дії користувача (і життєвого циклу) на цьому екрані.
@@ -40,4 +44,5 @@ sealed interface MonitorAction {
 // Event — разові повідомлення від ViewModel до екрана.
 sealed interface MonitorEvent {
     data class ShowMessage(val text: String) : MonitorEvent
+    data class ShowError(val text: String) : MonitorEvent
 }

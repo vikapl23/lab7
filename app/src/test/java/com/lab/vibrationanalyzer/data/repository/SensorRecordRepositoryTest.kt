@@ -1,7 +1,9 @@
 package com.lab.vibrationanalyzer.data.repository
 
-import com.lab.vibrationanalyzer.data.local.dao.RecordStats
-import com.lab.vibrationanalyzer.data.local.entity.SensorRecord
+import com.lab.vibrationanalyzer.domain.repository.SensorRecordRepository
+
+import com.lab.vibrationanalyzer.domain.model.RecordStats
+import com.lab.vibrationanalyzer.domain.model.SensorRecord
 import com.lab.vibrationanalyzer.data.local.dao.SensorRecordDao
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher

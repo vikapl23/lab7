@@ -1,6 +1,6 @@
 package com.lab.vibrationanalyzer.data.repository
 
-import com.lab.vibrationanalyzer.data.local.entity.StateEvent
+import com.lab.vibrationanalyzer.domain.model.StateEvent
 import com.lab.vibrationanalyzer.data.local.dao.StateEventDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

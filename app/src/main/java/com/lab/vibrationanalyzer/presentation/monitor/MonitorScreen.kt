@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.presentation.monitor
 
+import com.lab.vibrationanalyzer.presentation.ai.components.color
+
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +43,7 @@ import com.lab.vibrationanalyzer.presentation.ai.AiAction
 import com.lab.vibrationanalyzer.presentation.ai.components.AiInsightsCard
 import com.lab.vibrationanalyzer.presentation.ai.AiState
 import com.lab.vibrationanalyzer.presentation.ai.AiViewModel
-import com.lab.vibrationanalyzer.domain.engine.VibrationSnapshot
+import com.lab.vibrationanalyzer.domain.model.VibrationSnapshot
 import com.lab.vibrationanalyzer.domain.model.VibrationState
 import com.lab.vibrationanalyzer.presentation.common.components.CloudSyncBadge
 import kotlin.math.cos

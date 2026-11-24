@@ -3,7 +3,7 @@ package com.lab.vibrationanalyzer.data.remote.source
 import com.lab.vibrationanalyzer.data.remote.CloudConfig
 import com.lab.vibrationanalyzer.data.remote.api.CloudApi
 
-import android.util.Log
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.google.gson.JsonElement
 import com.lab.vibrationanalyzer.domain.model.SensorData
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +33,7 @@ class RetrofitCloudUploader(private val config: CloudConfig) : ICloudUploader {
         .writeTimeout(10, TimeUnit.SECONDS)
         .addInterceptor(
             HttpLoggingInterceptor { message ->
-                Log.d(TAG, message.replace(AUTH_REGEX, "auth=***"))   // ключ не потрапить у Logcat
+                AppLog.d(TAG, message.replace(AUTH_REGEX, "auth=***"))   // ключ не потрапить у Logcat
             }.apply { level = HttpLoggingInterceptor.Level.BODY }
         )
         .build()

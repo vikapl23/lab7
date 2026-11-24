@@ -1,12 +1,18 @@
 package com.lab.vibrationanalyzer.data.sync
 
-import com.lab.vibrationanalyzer.data.repository.IEventOutbox
+import kotlinx.coroutines.flow.map
+
+import com.lab.vibrationanalyzer.domain.repository.EventSyncRepository
+
+import com.lab.vibrationanalyzer.domain.model.OutboxState
+
+import com.lab.vibrationanalyzer.domain.repository.EventOutbox
 
 import com.lab.vibrationanalyzer.domain.device.INetworkMonitor
-import com.lab.vibrationanalyzer.data.remote.source.DeviceStatusReport
+import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
 import com.lab.vibrationanalyzer.data.remote.source.EventReport
 import com.lab.vibrationanalyzer.data.remote.source.IEventUploader
-import com.lab.vibrationanalyzer.data.local.entity.StateEvent
+import com.lab.vibrationanalyzer.domain.model.StateEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -16,21 +22,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-/** ЛР7. Стан синхронізації журналу подій — показується на Dashboard. */
-data class OutboxState(
-    val backendName: String = "",
-    val endpoint: String = "",
-    val online: Boolean = false,
-    val pending: Int = 0,              // скільки подій у БД ще не відправлено
-    val syncing: Boolean = false,
-    val sentTotal: Int = 0,
-    val lastSyncAtMs: Long? = null,
-    val lastBatchSize: Int = 0,
-    val lastError: String? = null,
-    val failedAttempts: Int = 0,
-    val nextRetryInMs: Long? = null
-)
 
 /**
  * ЛР7. Фонова синхронізація «БД → хмара» (патерн Transactional Outbox).
@@ -46,10 +37,10 @@ data class OutboxState(
  *  - порядок: пачки йдуть від старих до нових, одночасно працює лише один [drain];
  *  - без дублікатів: ключ у Firebase = id у БД (повтор перезаписує той самий вузол).
  *
- * Не залежить від Android: мережа — [INetworkMonitor], БД — [IEventOutbox], HTTP — [IEventUploader].
+ * Не залежить від Android: мережа — [INetworkMonitor], БД — [EventOutbox], HTTP — [IEventUploader].
  */
 class EventSyncManager(
-    private val outbox: IEventOutbox,
+    private val outbox: EventOutbox,
     private val uploader: IEventUploader,
     private val network: INetworkMonitor,
     private val deviceId: String,
@@ -59,17 +50,17 @@ class EventSyncManager(
     private val batchSize: Int = 20,
     private val retryDelaysMs: List<Long> = listOf(2_000, 5_000, 15_000, 30_000),
     private val logcat: (String) -> Unit = {}
-) {
+) : EventSyncRepository {
     private val _state = MutableStateFlow(
         OutboxState(backendName = uploader.backendName, endpoint = uploader.endpoint, online = network.isOnline.value)
     )
-    val state: StateFlow<OutboxState> = _state.asStateFlow()
+    override val state: StateFlow<OutboxState> = _state.asStateFlow()
 
     /** CONFLATED: десять «є що відправити» поспіль зливаються в один запуск drain(). */
     private val trigger = Channel<Unit>(Channel.CONFLATED)
     private var started = false
 
-    fun start() {
+    override fun start() {
         if (started) return
         started = true
         scope.launch {
@@ -91,7 +82,7 @@ class EventSyncManager(
     }
 
     /** Кнопка «Синхронізувати зараз» або правило з дією CLOUD_ALERT. */
-    fun requestSync() {
+    override fun requestSync() {
         trigger.trySend(Unit)
     }
 

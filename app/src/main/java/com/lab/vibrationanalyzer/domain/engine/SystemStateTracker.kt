@@ -32,11 +32,17 @@ data class TrackerEvent(val type: EventType, val status: SystemStatus, val messa
  * Чистий Kotlin — перевіряється SystemStateTrackerTest.
  */
 class SystemStateTracker(
-    private val debounceMs: Long = 500L,
+    debounceMs: Long = 500L,
     private val heartbeatMs: Long = 15_000L
 ) {
     var status: SystemStatus = SystemStatus.NORMAL
         private set
+
+    /** Скільки новий стан має протриматися, мс. ЛР7: задає користувач (поле «Підтвердження стану»). */
+    var debounceMs: Long = debounceMs.coerceAtLeast(0L)
+        set(value) {
+            field = value.coerceAtLeast(0L)
+        }
 
     private var candidate: SystemStatus? = null
     private var candidateSince = 0L

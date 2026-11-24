@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.presentation.rules
 
+import com.lab.vibrationanalyzer.presentation.ai.components.color
+
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleMetric
 import com.lab.vibrationanalyzer.domain.model.RuleOperator

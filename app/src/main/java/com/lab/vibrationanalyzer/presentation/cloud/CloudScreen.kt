@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.presentation.cloud
 
+import com.lab.vibrationanalyzer.presentation.ai.components.color
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

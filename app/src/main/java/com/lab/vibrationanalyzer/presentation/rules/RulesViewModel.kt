@@ -1,5 +1,17 @@
 package com.lab.vibrationanalyzer.presentation.rules
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.domain.usecase.rules.DeleteRuleUseCase
+import com.lab.vibrationanalyzer.domain.usecase.rules.ObserveRulesUseCase
+import com.lab.vibrationanalyzer.domain.usecase.rules.RestoreDefaultRulesUseCase
+import com.lab.vibrationanalyzer.domain.usecase.rules.RuleDraft
+import com.lab.vibrationanalyzer.domain.usecase.rules.SaveRuleUseCase
+import com.lab.vibrationanalyzer.domain.usecase.rules.SetRuleEnabledUseCase
+
 import com.lab.vibrationanalyzer.domain.engine.RuleValidator
 import com.lab.vibrationanalyzer.domain.model.RuleMetric
 import com.lab.vibrationanalyzer.domain.model.RuleSample
@@ -8,8 +20,8 @@ import com.lab.vibrationanalyzer.domain.model.SmartRule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lab.vibrationanalyzer.domain.model.VibrationClass
-import com.lab.vibrationanalyzer.data.repository.SmartRuleRepository
-import com.lab.vibrationanalyzer.data.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.repository.SmartRuleRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.model.EventType
 import com.lab.vibrationanalyzer.domain.system.SmartSystemOrchestrator
 import kotlinx.coroutines.channels.Channel
@@ -29,10 +41,16 @@ import kotlinx.coroutines.launch
  * Правило зберігається в Room → Flow observeRules() оновлюється → оркестратор одразу
  * перевіряє нове правило на наступному відліку сенсора. Перезапуск додатка не потрібен.
  */
-class RulesViewModel(
-    private val repository: SmartRuleRepository,
+@HiltViewModel
+class RulesViewModel @Inject constructor(
+    private val observeRules: ObserveRulesUseCase,
+    private val saveRule: SaveRuleUseCase,
+    private val deleteRule: DeleteRuleUseCase,
+    private val setRuleEnabled: SetRuleEnabledUseCase,
+    private val restoreDefaultRules: RestoreDefaultRulesUseCase,
     private val live: VibrationRepository,
-    private val orchestrator: SmartSystemOrchestrator
+    private val orchestrator: SmartSystemOrchestrator,
+    private val errorHandler: ErrorHandler
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RulesState())
@@ -43,7 +61,7 @@ class RulesViewModel(
 
     init {
         viewModelScope.launch {
-            repository.observeRules().collect { list -> _state.update { it.copy(rules = list) } }
+            observeRules().collect { list -> _state.update { it.copy(rules = list) } }
         }
         viewModelScope.launch {
             orchestrator.state.collect { o ->
@@ -61,32 +79,26 @@ class RulesViewModel(
 
     fun onAction(action: RulesAction) {
         when (action) {
-            is RulesAction.NameChanged -> form { copy(name = action.value) }
+            is RulesAction.NameChanged -> form { copy(name = action.value.take(RuleValidator.MAX_NAME)) }
             is RulesAction.MetricChanged -> form { copy(metric = action.value) }
             is RulesAction.OperatorChanged -> form { copy(operator = action.value) }
-            is RulesAction.ThresholdChanged -> form { copy(threshold = action.value) }
+            is RulesAction.ThresholdChanged -> form { copy(threshold = sanitizeNumber(action.value)) }
             is RulesAction.ActionChanged -> form { copy(action = action.value) }
-            is RulesAction.HoldChanged -> form { copy(holdMs = action.value.filter(Char::isDigit)) }
-            is RulesAction.CooldownChanged -> form { copy(cooldownMs = action.value.filter(Char::isDigit)) }
+            is RulesAction.HoldChanged -> form { copy(holdMs = action.value.filter(Char::isDigit).take(MAX_TIME_DIGITS)) }
+            is RulesAction.CooldownChanged -> form { copy(cooldownMs = action.value.filter(Char::isDigit).take(MAX_TIME_DIGITS)) }
             RulesAction.SaveClick -> save()
             RulesAction.CancelEditClick -> _state.update { it.copy(form = RuleForm(), formError = null) }
             is RulesAction.EditClick -> _state.update { it.copy(form = action.rule.toForm(), formError = null) }
-            is RulesAction.DeleteClick -> viewModelScope.launch {
-                runCatching { repository.delete(action.rule.id) }
-                    .onSuccess {
-                        orchestrator.logEvent(EventType.SYSTEM, "Видалено правило «${action.rule.name}»")
-                        send("Правило «${action.rule.name}» видалено")
-                    }
-                    .onFailure { send("Не вдалося видалити: ${it.message}") }
+            is RulesAction.DeleteClick -> launchSafely("видалення правила") {
+                deleteRule(action.rule)
+                send("Правило «${action.rule.name}» видалено")
             }
-            is RulesAction.EnabledToggled -> viewModelScope.launch {
-                runCatching { repository.setEnabled(action.rule.id, action.enabled) }
-                    .onFailure { send("Не вдалося змінити правило: ${it.message}") }
+            is RulesAction.EnabledToggled -> launchSafely("перемикання правила") {
+                setRuleEnabled(action.rule.id, action.enabled)
             }
-            RulesAction.RestoreDefaultsClick -> viewModelScope.launch {
-                runCatching { repository.restoreDefaults() }
-                    .onSuccess { send("Відновлено стандартні правила") }
-                    .onFailure { send("Помилка: ${it.message}") }
+            RulesAction.RestoreDefaultsClick -> launchSafely("відновлення стандартних правил") {
+                restoreDefaultRules()
+                send("Відновлено стандартні правила")
             }
         }
     }
@@ -97,7 +109,7 @@ class RulesViewModel(
 
     private fun save() {
         val f = _state.value.form
-        val result = RuleValidator.validate(
+        val draft = RuleDraft(
             id = f.editingId,
             name = f.name,
             metric = f.metric,
@@ -109,20 +121,50 @@ class RulesViewModel(
             enabled = f.enabled,
             createdAt = f.createdAt
         )
-        val rule = result.getOrElse {
-            _state.update { s -> s.copy(formError = it.message) }
-            return
-        }
         viewModelScope.launch {
-            runCatching { repository.save(rule) }
-                .onSuccess {
-                    val verb = if (rule.id == 0L) "Додано" else "Змінено"
-                    orchestrator.logEvent(EventType.SYSTEM, "$verb правило: ${rule.description}")
-                    _state.update { it.copy(form = RuleForm(), formError = null) }
-                    send("$verb правило «${rule.name}»")
-                }
-                .onFailure { e -> _state.update { it.copy(formError = "Не вдалося зберегти: ${e.message}") } }
+            try {
+                val rule = saveRule(draft)
+                _state.update { it.copy(form = RuleForm(), formError = null) }
+                send("${if (f.editingId == 0L) "Додано" else "Змінено"} правило «${rule.name}»")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // ValidationException → текст під формою; помилка БД → «Something went wrong»
+                val message = errorHandler.handle(TAG, e, "збереження правила")
+                _state.update { it.copy(formError = message) }
+                _events.send(RulesEvent.ShowError(message))
+            }
         }
+    }
+
+    /** Запуск дії з обробкою помилок: технічна помилка → «Something went wrong» + stacktrace у Logcat. */
+    private fun launchSafely(what: String, block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _events.send(RulesEvent.ShowError(errorHandler.handle(TAG, e, what)))
+            }
+        }
+    }
+
+    /** Фільтр під час введення порогу: цифри, один роздільник, мінус лише на початку, ≤ 10 символів. */
+    private fun sanitizeNumber(raw: String): String {
+        val sb = StringBuilder()
+        var separator = false
+        raw.forEachIndexed { i, ch ->
+            when {
+                ch.isDigit() -> sb.append(ch)
+                ch == '-' && i == 0 -> sb.append(ch)
+                (ch == '.' || ch == ',') && !separator -> {
+                    separator = true
+                    sb.append(ch)
+                }
+            }
+        }
+        return sb.toString().take(MAX_NUMBER_LENGTH)
     }
 
     private fun refreshLiveValues() {
@@ -156,5 +198,8 @@ class RulesViewModel(
 
     private companion object {
         const val LIVE_PERIOD_MS = 250L
+        const val MAX_TIME_DIGITS = 9
+        const val MAX_NUMBER_LENGTH = 10
+        const val TAG = "RULES"
     }
 }

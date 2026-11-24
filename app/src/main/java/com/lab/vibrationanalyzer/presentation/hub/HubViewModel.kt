@@ -1,16 +1,22 @@
 package com.lab.vibrationanalyzer.presentation.hub
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+import com.lab.vibrationanalyzer.core.error.ErrorHandler
+import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lab.vibrationanalyzer.domain.device.ble.BleConnectionState
 import com.lab.vibrationanalyzer.domain.device.ble.BleDevice
 import com.lab.vibrationanalyzer.domain.device.ble.BleLogEntry
 import com.lab.vibrationanalyzer.domain.device.ble.BleLogKind
-import com.lab.vibrationanalyzer.data.device.ble.BleLogcat
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.lab.vibrationanalyzer.domain.device.ble.IBleScanner
 import com.lab.vibrationanalyzer.data.device.ble.MockBleConnector
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
-import com.lab.vibrationanalyzer.data.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
 import com.lab.vibrationanalyzer.domain.settings.SystemSettings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -35,11 +41,13 @@ import kotlinx.coroutines.launch
  * RELAY:OFF / ALARM:ON. Тому при закритті екрана з'єднання НЕ розриваємо.
  * Автозахист перенесено в SmartSystemOrchestrator, тут лише перемикач у [settings].
  */
-class HubViewModel(
+@HiltViewModel
+class HubViewModel @Inject constructor(
     private val repository: VibrationRepository,
     private val scanner: IBleScanner,
-    private val connector: MockBleConnector,
-    private val settings: SystemSettings
+    private val connector: IBleConnector,
+    private val settings: SystemSettings,
+    private val errorHandler: ErrorHandler
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -156,7 +164,8 @@ class HubViewModel(
                 .onSuccess { sendEvent(HubEvent.ShowMessage("Підключено до ${device.name}")) }
                 .onFailure { e ->
                     _state.update { it.copy(connectedDevice = null) }
-                    sendEvent(HubEvent.ShowMessage(e.message ?: "Помилка підключення"))
+                    // BleException (бізнес) — текст як є; будь-що інше — «Something went wrong» + stacktrace у Logcat
+                    sendEvent(HubEvent.ShowError(errorHandler.handle(BLE_TAG, e, "підключення до ${device.name}")))
                 }
         }
     }
@@ -199,7 +208,8 @@ class HubViewModel(
     }
 
     private fun appendLog(entry: BleLogEntry) {
-        BleLogcat.write(entry)
+        val line = "[${entry.kind}] ${entry.message}"
+        if (entry.kind == BleLogKind.ERR) AppLog.w(BLE_TAG, line) else AppLog.d(BLE_TAG, line)
         _state.update { it.copy(terminal = (it.terminal + entry).takeLast(MAX_TERMINAL_LINES)) }
     }
 
@@ -211,5 +221,6 @@ class HubViewModel(
     private companion object {
         const val TELEMETRY_PERIOD_MS = 1_000L
         const val MAX_TERMINAL_LINES = 200
+        const val BLE_TAG = "BLE_MOCK"
     }
 }

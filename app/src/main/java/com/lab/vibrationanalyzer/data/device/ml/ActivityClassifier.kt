@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.data.device.ml
 
+import kotlinx.coroutines.flow.map
+
 import com.lab.vibrationanalyzer.domain.device.IVibrationClassifier
 import com.lab.vibrationanalyzer.domain.model.ModelSpec
 import com.lab.vibrationanalyzer.domain.model.VibrationClass

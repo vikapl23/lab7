@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.domain.system
 
+import com.lab.vibrationanalyzer.domain.model.OrchestratorState
+
 import com.lab.vibrationanalyzer.domain.engine.SystemStateTracker
 import com.lab.vibrationanalyzer.domain.engine.TrackerInput
 import com.lab.vibrationanalyzer.domain.model.EventType
@@ -12,16 +14,17 @@ import com.lab.vibrationanalyzer.domain.device.ble.BleConnectionState
 import com.lab.vibrationanalyzer.domain.device.ble.BleDevice
 import com.lab.vibrationanalyzer.domain.device.ble.IBleConnector
 import com.lab.vibrationanalyzer.domain.device.ble.VibroHubProfile
-import com.lab.vibrationanalyzer.data.remote.source.DeviceStatusReport
-import com.lab.vibrationanalyzer.data.repository.IEventLog
+import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
+import com.lab.vibrationanalyzer.domain.repository.EventLog
 import com.lab.vibrationanalyzer.domain.model.VibrationReading
-import com.lab.vibrationanalyzer.data.repository.VibrationRepository
-import com.lab.vibrationanalyzer.data.local.entity.StateEvent
+import com.lab.vibrationanalyzer.domain.repository.VibrationRepository
+import com.lab.vibrationanalyzer.domain.model.StateEvent
 import com.lab.vibrationanalyzer.domain.model.RuleAction
 import com.lab.vibrationanalyzer.domain.model.RuleFiring
 import com.lab.vibrationanalyzer.domain.model.RuleSample
 import com.lab.vibrationanalyzer.domain.model.SmartRule
 import com.lab.vibrationanalyzer.domain.engine.SmartRuleEngine
+import com.lab.vibrationanalyzer.domain.model.AlarmThresholds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
@@ -42,22 +45,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 
-/** ЛР7. Що оркестратор показує на Dashboard і екрані «Правила». */
-data class OrchestratorState(
-    val started: Boolean = false,
-    val status: SystemStatus = SystemStatus.NORMAL,
-    val activeRuleIds: Set<Long> = emptySet(),
-    val activeRuleNames: List<String> = emptyList(),
-    val firedCount: Int = 0,
-    val lastFired: String? = null,
-    val lastFiredAtMs: Long? = null,
-    val eventsLogged: Int = 0,
-    val bleCommandsSent: Int = 0,
-    val bleCommandsFailed: Int = 0,
-    val lastBleCommand: String? = null,
-    val criticalCount: Int = 0
-)
-
 /**
  * ЛР7. Оркестратор — «диригент» наскрізного сценарію. Живе весь час роботи процесу
  * (створюється в AppContainer, scope = applicationScope), тому не залежить від того,
@@ -72,12 +59,12 @@ data class OrchestratorState(
  *  6. Output     — критичний стан: DecisionEngine вмикає сирену і прожектор (ЛР4),
  *                  а оркестратор шле RELAY:OFF + ALARM:ON на Mock-IoT хаб VibroHub-15 (ЛР2)
  *
- * Оркестратор залежить лише від інтерфейсів (IEventLog, IBleConnector, Flow правил),
+ * Оркестратор залежить лише від інтерфейсів (EventLog, IBleConnector, Flow правил),
  * тому весь сценарій перевіряється JVM-тестом SmartSystemOrchestratorTest без емулятора.
  */
 class SmartSystemOrchestrator(
     private val live: VibrationRepository,
-    private val eventLog: IEventLog,
+    private val eventLog: EventLog,
     private val rules: Flow<List<SmartRule>>,
     private val ble: IBleConnector,
     private val settings: SystemSettings,
@@ -87,7 +74,9 @@ class SmartSystemOrchestrator(
     private val engine: SmartRuleEngine = SmartRuleEngine(),
     private val tracker: SystemStateTracker = SystemStateTracker(),
     private val hubDevice: BleDevice = VibroHubProfile.virtualDevice,
-    private val logcat: (String) -> Unit = {}
+    private val logcat: (String) -> Unit = {},
+    /** ЛР7: пороги користувача (поле «Підтвердження стану» → debounce трекера). */
+    private val thresholds: StateFlow<AlarmThresholds> = MutableStateFlow(AlarmThresholds.DEFAULT)
 ) {
     private val _state = MutableStateFlow(OrchestratorState())
     val state: StateFlow<OrchestratorState> = _state.asStateFlow()
@@ -118,6 +107,7 @@ class SmartSystemOrchestrator(
             }
         }
         scope.launch { rules.collect { currentRules = it } }
+        scope.launch { thresholds.collect { tracker.debounceMs = it.confirmDelayMs.toLong() } }
         scope.launch { live.latest.filterNotNull().collect(::onReading) }
         if (settings.bleAutoConnect.value) scope.launch { ensureHubConnected() }
         logEvent(EventType.SYSTEM, "Смарт-система запущена")

@@ -1,9 +1,11 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
+import com.lab.vibrationanalyzer.domain.model.ChannelMode
+
 import com.lab.vibrationanalyzer.data.remote.CloudConfig
 import com.lab.vibrationanalyzer.data.remote.api.ControlApi
 
-import android.util.Log
+import com.lab.vibrationanalyzer.core.logging.AppLog
 import com.google.gson.Gson
 import com.lab.vibrationanalyzer.domain.model.ActuatorReport
 import com.lab.vibrationanalyzer.domain.model.ControlCommand
@@ -55,7 +57,7 @@ class FirebaseControlChannel(
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
         .addInterceptor(
-            HttpLoggingInterceptor { Log.d(TAG_HTTP, it.replace(AUTH_REGEX, "auth=***")) }
+            HttpLoggingInterceptor { AppLog.d(TAG_HTTP, it.replace(AUTH_REGEX, "auth=***")) }
                 .apply { level = HttpLoggingInterceptor.Level.BODY }
         )
         .build()
@@ -99,20 +101,20 @@ class FirebaseControlChannel(
 
             val listener = object : EventSourceListener() {
                 override fun onOpen(eventSource: EventSource, response: Response) {
-                    Log.d(TAG_STREAM, "потік відкрито: HTTP ${response.code}")
+                    AppLog.d(TAG_STREAM, "потік відкрито: HTTP ${response.code}")
                     trySend(ControlUpdate.Connected)
                 }
 
                 // Подія від сервера — тут додаток «миттєво реагує» (аналог onDataChange)
                 override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
-                    Log.d(TAG_STREAM, "event: $type data: $data")
+                    AppLog.d(TAG_STREAM, "event: $type data: $data")
                     when (type) {
                         "put", "patch" -> {
                             try {
                                 tree.apply(type, data)
                                 trySend(ControlUpdate.Command(tree.command(), data))
                             } catch (e: RuntimeException) {
-                                Log.e(TAG_STREAM, "некоректна подія: $data", e)
+                                AppLog.e(TAG_STREAM, "некоректна подія: $data", e)
                             }
                         }
                         "keep-alive" -> Unit
@@ -134,7 +136,7 @@ class FirebaseControlChannel(
             val source = EventSources.createFactory(streamClient).newEventSource(request, listener)
             awaitClose {
                 source.cancel()   // корутину скасовано → закриваємо з'єднання
-                Log.d(TAG_STREAM, "потік закрито")
+                AppLog.d(TAG_STREAM, "потік закрито")
             }
         }
     }

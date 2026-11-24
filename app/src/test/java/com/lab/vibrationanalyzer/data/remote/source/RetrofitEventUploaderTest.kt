@@ -1,5 +1,7 @@
 package com.lab.vibrationanalyzer.data.remote.source
 
+import com.lab.vibrationanalyzer.domain.model.DeviceStatusReport
+
 import com.lab.vibrationanalyzer.data.remote.CloudConfig
 
 import com.google.gson.JsonParser
