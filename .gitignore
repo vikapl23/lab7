@@ -1,5 +1,6 @@
 *.iml
 .gradle
+.kotlin/
 /local.properties
 /.idea
 .DS_Store
@@ -8,8 +9,8 @@
 /captures
 .externalNativeBuild
 .cxx
-# ЛР7: підпис release — ключ і паролі НЕ комітимо
 keystore.properties
 *.jks
 *.keystore
 /keystore/
+app/google-services.json
